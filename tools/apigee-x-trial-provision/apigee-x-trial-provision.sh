@@ -344,8 +344,8 @@ gcloud compute instance-templates create "$MIG" \
   --no-address \
   --tags=https-server,apigee-network-proxy,gke-apigee-proxy \
   --machine-type "$PROXY_MACHINE_TYPE""$PREEMPTIBLE_FLAG" \
-  --image-family centos-7 \
-  --image-project centos-cloud --boot-disk-size 20GB \
+  --image-family debian-12 \
+  --image-project debian-cloud --boot-disk-size 20GB \
   --metadata ENDPOINT="$APIGEE_ENDPOINT",startup-script-url=gs://apigee-5g-saas/apigee-envoy-proxy-release/latest/conf/startup-script.sh --project "$PROJECT" --quiet
 
 echo "Step 7c.2: Create a managed instance group"
@@ -450,6 +450,8 @@ echo ""
 
 # TODO: more intelligent wait until LB is ready
 
+MAX_WAIT_ITERATIONS=${MAX_WAIT_ITERATIONS:-180}
+WAIT_ITERATION=0
 while true
 do
   TLS_STATUS="$(gcloud compute ssl-certificates list --format=json  --project "$PROJECT" --quiet | jq -r '.[0].type')"
@@ -461,6 +463,11 @@ do
   echo "Test Curl Status: $CURL_STATUS, Deployment Status: $DEPLOYMENT_STATUS, Cert Status: $TLS_STATUS"
   if [ "$CURL_STATUS" = "200" ]; then
     break
+  fi
+  WAIT_ITERATION=$((WAIT_ITERATION + 1))
+  if [ "$WAIT_ITERATION" -ge "$MAX_WAIT_ITERATIONS" ]; then
+    echo "ERROR: Timed out waiting for Load Balancer to become ready after $((MAX_WAIT_ITERATIONS * 10)) seconds."
+    exit 1
   fi
   sleep 10
 done
