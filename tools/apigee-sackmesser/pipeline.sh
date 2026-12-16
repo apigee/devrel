@@ -48,6 +48,10 @@ sackmesser deploy \
 echo "Sackmesser Edge Deployment"
 BASE_PATH_EDGE="/sackmesser-example-edge"
 
+# Ensure stale API products are removed before deploying to Edge
+sackmesser clean product "SackMesserProduct1" --apigeeapi -u "$APIGEE_USER" -p "$APIGEE_PASS" -o "$APIGEE_ORG" --quiet || true
+sackmesser clean product "SackMesserProduct2" --apigeeapi -u "$APIGEE_USER" -p "$APIGEE_PASS" -o "$APIGEE_ORG" --quiet || true
+
 sackmesser deploy \
   --apigeeapi \
   -d "$SCRIPT_FOLDER"/test/sackmesser-example \

@@ -102,5 +102,17 @@ popd &> /dev/null
 cp "$script_dir/templates/main.go" "$out/main.go"
 cp "$script_dir/templates/Dockerfile" "$out/Dockerfile"
 
-(cd "$out/adapter" && go mod init adapter &> /dev/null && go mod tidy &> /dev/null)
-(cd "$out" && go mod init gateway &> /dev/null && go mod edit -replace adapter=./adapter && go mod tidy &> /dev/null)
+(cd "$out/adapter" && \
+  go mod init adapter > /dev/null && \
+  go mod edit \
+    -require=github.com/grpc-ecosystem/grpc-gateway/v2@v2.20.0 \
+    -require=google.golang.org/grpc@v1.64.1 \
+    -require=google.golang.org/protobuf@v1.34.2 && \
+  go mod tidy > /dev/null)
+(cd "$out" && \
+  go mod init gateway > /dev/null && \
+  go mod edit \
+    -replace adapter=./adapter \
+    -require=github.com/grpc-ecosystem/grpc-gateway/v2@v2.20.0 \
+    -require=google.golang.org/grpc@v1.64.1 && \
+  go mod tidy > /dev/null)
