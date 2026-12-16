@@ -13,11 +13,13 @@
 # limitations under the License.
 
 FROM google/cloud-sdk:alpine AS gcloud-sdk
+FROM golang:1.24-alpine AS go-toolchain
 
 FROM alpine:3.21
 
 COPY --from=gcloud-sdk /google-cloud-sdk /google-cloud-sdk
-ENV PATH="/google-cloud-sdk/bin:${PATH}"
+COPY --from=go-toolchain /usr/local/go /usr/local/go
+ENV PATH="/google-cloud-sdk/bin:/usr/local/go/bin:${PATH}"
 
 # Install additional tools
 RUN apk add --no-cache \
@@ -46,7 +48,6 @@ RUN apk add --no-cache \
   py-pip \
   zip \
   make \
-  go \
   yq \
   protobuf-dev \
   dbus

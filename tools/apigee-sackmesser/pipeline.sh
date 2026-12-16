@@ -125,7 +125,23 @@ sackmesser clean developer "janedoe@example.com" --googleapi -t "$APIGEE_X_TOKEN
 sackmesser clean product "SackMesserProduct1" --googleapi -t "$APIGEE_X_TOKEN" -o "$APIGEE_X_ORG" --quiet
 sackmesser clean product "SackMesserProduct2" --googleapi -t "$APIGEE_X_TOKEN" -o "$APIGEE_X_ORG" --quiet
 
-# filter exported keys to prevent re-import conflict on other apps
+# filter exported config to only Sackmesser's test resources to prevent conflicts
+# or cross-org environment mismatches with resources left by other pipelines
+PRODUCTS_EXPORT="$SCRIPT_FOLDER/$APIGEE_ORG/config/resources/edge/org/apiProducts.json"
+mv "$PRODUCTS_EXPORT" "$PRODUCTS_EXPORT.bak"
+jq 'map(select(.name == "SackMesserProduct1" or .name == "SackMesserProduct2"))' "$PRODUCTS_EXPORT.bak" > "$PRODUCTS_EXPORT"
+rm "$PRODUCTS_EXPORT.bak"
+
+DEVS_EXPORT="$SCRIPT_FOLDER/$APIGEE_ORG/config/resources/edge/org/developers.json"
+mv "$DEVS_EXPORT" "$DEVS_EXPORT.bak"
+jq 'map(select(.email == "janedoe@example.com"))' "$DEVS_EXPORT.bak" > "$DEVS_EXPORT"
+rm "$DEVS_EXPORT.bak"
+
+APPS_EXPORT="$SCRIPT_FOLDER/$APIGEE_ORG/config/resources/edge/org/developerApps.json"
+mv "$APPS_EXPORT" "$APPS_EXPORT.bak"
+jq '{"janedoe@example.com": .["janedoe@example.com"] | map(select(.name=="sackmesser-app"))}' "$APPS_EXPORT.bak" > "$APPS_EXPORT"
+rm "$APPS_EXPORT.bak"
+
 KEYS_EXPORT="$SCRIPT_FOLDER/$APIGEE_ORG/config/resources/edge/org/importKeys.json"
 mv "$KEYS_EXPORT" "$KEYS_EXPORT.bak"
 jq '{"janedoe@example.com": .["janedoe@example.com"] | map(select(.name=="sackmesser-app"))}' "$KEYS_EXPORT.bak" > "$KEYS_EXPORT"
