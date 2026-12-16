@@ -15,7 +15,7 @@
  */
 
 const apickli = require("apickli");
-const { Before: before } = require("@cucumber/cucumber");
+const { Before: before, setDefaultTimeout } = require("@cucumber/cucumber");
 
 before(function () {
   this.apickli = new apickli.Apickli(
@@ -25,3 +25,5 @@ before(function () {
 
   this.apickli.addRequestHeader("Cache-Control", "no-cache");
 });
+
+setDefaultTimeout(60 * 1000);

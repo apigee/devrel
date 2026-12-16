@@ -51,6 +51,9 @@ RUN apk add --no-cache \
   protobuf-dev \
   dbus
 
+# Install gcloud alpha component for non-interactive alpha CLI usage
+RUN gcloud components install alpha --quiet
+
 # Reduce nighly log (note: -ntp requires maven 3.6.1+)
 RUN mv /usr/bin/mvn /usr/bin/_mvn &&\
   printf '#!/bin/bash\n/usr/bin/_mvn -ntp "$@"' > /usr/bin/mvn && \
