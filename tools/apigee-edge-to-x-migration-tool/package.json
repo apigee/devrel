@@ -21,10 +21,10 @@
   "dependencies": {
     "@inquirer/prompts": "^7.8.6",
     "@inquirer/select": "^4.0.9",
-    "adm-zip": "^0.5.16",
+    "adm-zip": "^0.6.0",
     "bottleneck": "^2.19.5",
     "cli-table3": "^0.6.5",
-    "diff": "^8.0.0-beta",
+    "diff": "^8.0.3",
     "dotenv": "^16.4.7",
     "inquirer": "^12.4.2",
     "libsql": "^0.5.0-pre.6",
