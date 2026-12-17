@@ -1,0 +1,31 @@
+{
+  "defaults": {
+    "concurrency": 1,
+    "sync_timeout_s": 1800,
+    "async_timeout_s": 3600
+  },
+  "async_projects": [
+    "tools/hybrid-quickstart",
+    "tools/apigee-x-trial-provision"
+  ],
+  "exclusive_projects": [
+    "tools/apigee-sackmesser"
+  ],
+  "serial_groups": {
+    "common-sf": [
+      "references/common-shared-flows",
+      "references/dutch-healthcare",
+      "references/proxy-template",
+      "references/gcp-sa-auth-shared-flow"
+    ],
+    "oidc-janedoe": [
+      "references/identity-facade",
+      "references/oidc-mock",
+      "references/recaptcha-enterprise"
+    ],
+    "cloudrun-sa": [
+      "references/cloud-run",
+      "tools/grpc-http-gateway-generator"
+    ]
+  }
+}

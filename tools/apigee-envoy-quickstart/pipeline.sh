@@ -16,7 +16,9 @@
 
 set -e
 
-export ENVOY_HOME=/home
+ENVOY_HOME="$(mktemp -d)"
+export ENVOY_HOME
+trap 'rm -rf "$ENVOY_HOME"' EXIT
 
 export PIPELINE_TEST="true"
 

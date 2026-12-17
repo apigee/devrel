@@ -21,9 +21,10 @@ SCRIPT_PATH="$( (cd "$(dirname "$0")" && pwd))"
 (cd "$SCRIPT_PATH" && npm i --no-fund)
 (cd "$SCRIPT_PATH" && npm run unit-test)
 
-curl -L https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | sh -
-
-export PATH=$PATH:$HOME/.apigeecli/bin
+if ! command -v apigeecli >/dev/null 2>&1; then
+  curl -L https://raw.githubusercontent.com/apigee/apigeecli/main/downloadLatest.sh | sh -
+  export PATH="$PATH:$HOME/.apigeecli/bin"
+fi
 
 TOKEN="$(gcloud auth print-access-token)"
 
