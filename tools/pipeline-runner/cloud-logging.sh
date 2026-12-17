@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # Copyright 2020 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,22 +14,74 @@
 # limitations under the License.
 
 # Helper utility to publish the pipeline build results as
-# log entries in cloud logging
+# batched log entries in Cloud Logging.
 
-cat | jq -Rsn --arg RUN_TYPE "$RUN_TYPE" --arg BUILD_ID "$BUILD_ID" '
-    [inputs
-    | . / "\n"
-    | (.[] | select(length > 0) | . / ";") as $input
-    | {"build": $BUILD_ID, "type": $RUN_TYPE, "solution": $input[0], "success": $input[1] | test("pass"), "duration": $input[2]}
-    ]
-    | map(.duration = (.duration | sub("s"; "") | tonumber? // 0))
-' > results.json
+set -euo pipefail
 
-jq -r -c '.[]|.' < results.json | while read -r log; do
-    if [ "$(echo "$log" | jq '.success')" = "true" ]; then
-        SEVERITY=INFO
-    else
-        SEVERITY=ERROR
-    fi
-    gcloud logging write pipeline-results "$log" --payload-type=json --severity $SEVERITY
-done
+PIPELINE_RESULT_JSON="${PIPELINE_RESULT_JSON:-./pipeline-result.json}"
+BUILD_ID="${BUILD_ID:-}"
+RUN_TYPE="${RUN_TYPE:-unknown}"
+PROJECT_ID="${PROJECT_ID:-}"
+
+if [ ! -f "$PIPELINE_RESULT_JSON" ]; then
+  echo "[ERROR] Result file not found: $PIPELINE_RESULT_JSON" >&2
+  exit 1
+fi
+
+if [ -z "$PROJECT_ID" ]; then
+  echo "[ERROR] PROJECT_ID is required for Cloud Logging entries:write" >&2
+  exit 1
+fi
+
+PAYLOAD=$(jq -c \
+  --arg build "$BUILD_ID" \
+  --arg run_type "$RUN_TYPE" \
+  --arg log_name "projects/$PROJECT_ID/logs/pipeline-results" \
+  '
+  {
+    logName: $log_name,
+    resource: {
+      type: "global"
+    },
+    entries: (
+      [
+        .projects[]? | {
+          severity: (if (.status == "pass" or .status == "na") then "INFO" else "ERROR" end),
+          jsonPayload: {
+            build: $build,
+            type: $run_type,
+            solution: .dir,
+            success: (.status == "pass" or .status == "na"),
+            duration: (.duration_s // 0),
+            exit_code: .exit_code,
+            status: .status
+          }
+        }
+      ] + [
+        {
+          severity: (if .overall_success then "INFO" else "ERROR" end),
+          jsonPayload: {
+            build: $build,
+            type: $run_type,
+            solution: "TOTAL PIPELINE",
+            success: .overall_success,
+            duration: (.wall_duration_s // 0),
+            exit_code: (if .overall_success then 0 else 1 end),
+            status: (if .overall_success then "pass" else "fail" end),
+            wall_duration_s: (.wall_duration_s // 0),
+            sum_project_duration_s: (.sum_project_duration_s // 0),
+            concurrency: (.concurrency // 1)
+          }
+        }
+      ]
+    )
+  }
+  ' "$PIPELINE_RESULT_JSON")
+
+ACCESS_TOKEN=$(gcloud auth print-access-token)
+
+curl -fsS -X POST \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d "$PAYLOAD" \
+  "https://logging.googleapis.com/v2/entries:write" > /dev/null

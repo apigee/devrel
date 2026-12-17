@@ -12,38 +12,169 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+tags:
+  - 'devrel-pipeline-run'
 
 steps:
   - name: 'gcr.io/cloud-builders/gcloud'
-    id: 'Turnstyle DevRel Pipeline'
+    id: 'Detect Changes & Turnstile'
     entrypoint: 'bash'
     args:
       - '-c'
-      - |
-        if [ "$(gcloud builds list --ongoing --format='value(id)' | wc  -l | xargs)" -gt "1" ]; then
-          echo "Pipeline is already running";
-          exit -1;
+      - |-
+        set -euo pipefail
+
+        if [ -n "$_PR_NUMBER" ]; then
+          CHANGED_PROJECTS=$$(./tools/pipeline-runner/list-repo-changes.sh)
+          PR_DATA=$$(curl -fsS \
+            -H "Authorization: Bearer $$GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/$_REPO_GH_ISSUE/issues/$_PR_NUMBER")
+
+          TARGETS=$$(CHANGED_PROJECTS="$$CHANGED_PROJECTS" python3 -c '
+        import json, os, re, sys
+
+        data = json.load(sys.stdin)
+        body = data.get("body") or ""
+        pattern = re.compile(r"^(references|labs|tools)/[a-zA-Z0-9_-]+\Z")
+
+        if "[x] pr requires full pipeline run" in body.lower():
+            print("ALL")
+            sys.exit(0)
+
+        m = re.search(
+            r"\[x\]\s*test following projects \(comma separated list\):(.*)",
+            body,
+            re.IGNORECASE,
+        )
+        if m:
+            raw = [p.strip() for p in m.group(1).split(",") if p.strip()]
+            if raw:
+                for p in raw:
+                    if not pattern.match(p):
+                        sys.stderr.write(f"Invalid project path in PR body: {p}\n")
+                        sys.exit(1)
+                print(",".join(raw))
+                sys.exit(0)
+            print("SELECTED PROJECTS is empty. Please provide a list", file=sys.stderr)
+
+        changed = [p.strip() for p in os.environ.get("CHANGED_PROJECTS", "").split(",") if p.strip()]
+        seen = []
+        for p in changed:
+            if pattern.match(p) and p not in seen and os.path.isfile(os.path.join(p, "pipeline.sh")):
+                seen.append(p)
+        print(",".join(seen))
+        ' <<< "$$PR_DATA")
+
+          if [ -z "$$TARGETS" ]; then
+            echo "No affected sub-projects detected; skipping pipeline execution."
+            touch .pipeline-skip
+            echo "TOTAL PIPELINE (no change);pass;0" > ./pipeline-result.txt
+            cat <<'JSON' > ./pipeline-result.json
+        {
+          "overall_success": true,
+          "wall_duration_s": 0,
+          "sum_project_duration_s": 0,
+          "concurrency": 1,
+          "projects": []
+        }
+        JSON
+            exit 0
+          fi
+        elif [ "$_CI_PROJECT" = "all" ]; then
+          TARGETS="ALL"
+        else
+          TARGETS="$_CI_PROJECT"
         fi
-  - name: 'gcr.io/kaniko-project/executor:latest'
+
+        printf '%s\n' "$$TARGETS" > .pipeline-targets.txt
+        echo "Pipeline targets: $$TARGETS"
+
+        ONGOING_JSON=$$(gcloud builds list --ongoing \
+          --filter="tags:devrel-pipeline-run AND id!=$BUILD_ID" \
+          --format="json(id,createTime)")
+        MY_CREATE_TIME=$$(gcloud builds describe "$BUILD_ID" --format="value(createTime)" 2>/dev/null || true)
+
+        MY_CREATE_TIME="$$MY_CREATE_TIME" python3 -c '
+        import json, os, sys
+
+        ongoing = json.load(sys.stdin)
+        my_id = os.environ["BUILD_ID"]
+        my_time = os.environ.get("MY_CREATE_TIME", "")
+        blocking = []
+        for b in ongoing:
+            b_id = b.get("id", "")
+            b_time = b.get("createTime", "")
+            if not my_time or b_time < my_time or (b_time == my_time and b_id < my_id):
+                blocking.append(f"{b_id} ({b_time})")
+        if blocking:
+            sys.stderr.write("Pipeline is already running; blocking build(s): " + ", ".join(blocking) + "\n")
+            sys.exit(1)
+        ' <<< "$$ONGOING_JSON"
+
+        if [ "$_RUN_TYPE" = "nightly" ] || [ "$_REBUILD_IMAGE" = "true" ]; then
+          touch .pipeline-rebuild-image
+        elif git rev-parse --verify origin/main >/dev/null 2>&1 && \
+             git diff --name-only origin/main | grep -qx 'tools/pipeline-runner/Dockerfile'; then
+          touch .pipeline-rebuild-image
+        fi
+    env:
+      - 'BUILD_ID=$BUILD_ID'
+    secretEnv:
+      - 'GITHUB_TOKEN'
+  - name: 'gcr.io/kaniko-project/executor:debug'
     id: 'Build Pipeline Runner Image'
+    entrypoint: '/busybox/sh'
     args:
-      - --dockerfile=./tools/pipeline-runner/Dockerfile
-      - --context=./tools/pipeline-runner
-      - --destination=${_REGISTRY_LOCATION}-docker.pkg.dev/$PROJECT_ID/devrel/devrel-pipeline:latest
-      - --cache=true
-      - --cache-ttl=12h
+      - '-c'
+      - |-
+        set -eu
+        if [ -f .pipeline-skip ] || [ ! -f .pipeline-rebuild-image ]; then
+          echo "Skipping Kaniko image build"
+          exit 0
+        fi
+        DEST="${_REGISTRY_LOCATION}-docker.pkg.dev/$PROJECT_ID/devrel/devrel-pipeline:latest"
+        if [ "$_RUN_TYPE" = "nightly" ] || { [ "$_REBUILD_IMAGE" = "true" ] && [ -z "$_PR_NUMBER" ]; }; then
+          /kaniko/executor \
+            --dockerfile=./tools/pipeline-runner/Dockerfile \
+            --context=./tools/pipeline-runner \
+            --destination="$$DEST" \
+            --cache=true \
+            --cache-ttl=48h
+        else
+          /kaniko/executor \
+            --dockerfile=./tools/pipeline-runner/Dockerfile \
+            --context=./tools/pipeline-runner \
+            --destination="$$DEST" \
+            --no-push \
+            --cache=true \
+            --cache-ttl=48h
+        fi
   - name: '${_REGISTRY_LOCATION}-docker.pkg.dev/$PROJECT_ID/devrel/devrel-pipeline:latest'
     id: 'Cleanup Org'
     entrypoint: 'bash'
     args:
       - '-c'
       - |-
-        if [ "$_CLEAN_ORG" = "true" ]; then
-          APIGEE_TOKEN=$(gcloud auth print-access-token)
-          PATH=$$PATH:"$$PWD/tools/apigee-sackmesser/bin"
-          sackmesser clean all --googleapi -t "$$APIGEE_TOKEN" -o "$_APIGEE_X_ORG" --quiet
-          sackmesser clean all --apigeeapi -u "$$APIGEE_USER" -p "$$APIGEE_PASS" -o "$_APIGEE_ORG" --quiet
+        set -euo pipefail
+        if [ -f .pipeline-skip ]; then
+          echo "Skipping Cleanup Org (.pipeline-skip)"
+          exit 0
         fi
+        if [ "$_CLEAN_ORG" != "true" ]; then
+          echo "Skipping Cleanup Org (_CLEAN_ORG=$_CLEAN_ORG)"
+          exit 0
+        fi
+        APIGEE_TOKEN=$$(gcloud auth print-access-token)
+        PATH=$$PATH:"$$PWD/tools/apigee-sackmesser/bin"
+        sackmesser clean all --googleapi -t "$$APIGEE_TOKEN" -o "$_APIGEE_X_ORG" --quiet &
+        PID_X=$$!
+        sackmesser clean all --apigeeapi -u "$$APIGEE_USER" -p "$$APIGEE_PASS" -o "$_APIGEE_ORG" --quiet &
+        PID_EDGE=$$!
+        RC=0
+        wait "$$PID_X" || RC=1
+        wait "$$PID_EDGE" || RC=1
+        exit "$$RC"
     env:
       - 'APIGEE_ORG=$_APIGEE_ORG'
       - 'APIGEE_X_ORG=$_APIGEE_X_ORG'
@@ -57,46 +188,48 @@ steps:
       - '-c'
       - |-
         set -e
+        if [ -f .pipeline-skip ]; then
+          echo "Skipping Run Pipeline (.pipeline-skip)"
+          exit 0
+        fi
         max_duration=8100 # cloud build timeout minus 15m
-        if [ -n "$_PR_NUMBER" ]; then
-          PR_DATA="$(curl "https://api.github.com/repos/$_REPO_GH_ISSUE/issues/$_PR_NUMBER")"
-          FULL_PIPELINE_REQUIRED=$(printf '%s' "$$PR_DATA" | jq '.body |= ascii_downcase | .body | contains("[x] pr requires full pipeline run")' )
-          SELECTED_PROJECTS_FLAG=$(printf '%s' "$$PR_DATA" | jq '.body |= ascii_downcase | .body | contains("[x] test following projects (comma separated list):")')
+        TARGETS=$$(cat .pipeline-targets.txt)
+        export PIPELINE_CONCURRENCY="$_PIPELINE_CONCURRENCY"
+        export PROJECT_TIMEOUT="$_PROJECT_TIMEOUT"
 
-          # get a comma-separated list of folders of changed sub-projects
-          CHANGED_PROJECTS=$(list-repo-changes.sh)
-
-          # test only explicity subset of projects
-          if [ "$$SELECTED_PROJECTS_FLAG" = "true" ]; then
-            PROJECTS=$(printf "$$PR_DATA" | grep -o -i -E "test following projects \(comma separated list\): *.*" | cut -d ':' -f 2 | tr -d '[:space:]')
-            if [ -z "$$PROJECTS" ]; then
-              echo "SELECTED PROJECTS is empty. Please provide a list"
-              PROJECTS="$$CHANGED_PROJECTS"
-            fi
-          else
-            PROJECTS=$$CHANGED_PROJECTS
-          fi
-
-          if [ "$$FULL_PIPELINE_REQUIRED" = "true" ]; then
-            echo "Running Full Pipeline as required in the PR"
-            timeout -k 30 "$$max_duration" run-pipelines.sh || true
-          elif [ -z "$$PROJECTS" ]; then
-            echo "TOTAL PIPELINE (no change);pass;0" > ./pipeline-result.txt
-          else
-            echo "PR testing changes in the following projects: $$PROJECTS"
-            timeout -k 30 "$$max_duration" run-pipelines.sh "$$PROJECTS" || true
-          fi
-
-        elif [ "$_CI_PROJECT" = "all" ]; then
-          timeout -k 30 "$$max_duration" run-pipelines.sh || true
+        if [ "$$TARGETS" = "ALL" ]; then
+          timeout -k 30 "$$max_duration" ./tools/pipeline-runner/run-pipelines.sh || true
         else
-          timeout -k 30 "$$max_duration" run-pipelines.sh "$_CI_PROJECT" || true
+          timeout -k 30 "$$max_duration" ./tools/pipeline-runner/run-pipelines.sh "$$TARGETS" || true
         fi
 
         if [ ! -f ./pipeline-result.txt ]; then
-          echo "No Results Reported;fail;N/A" > ./pipeline-result.txt;
+          echo "No Results Reported;fail;N/A" > ./pipeline-result.txt
         elif ! grep -qF "TOTAL PIPELINE" ./pipeline-result.txt; then
-          echo "Pipeline Timeout;fail;[max duration]" >> ./pipeline-result.txt;
+          echo "Pipeline Timeout;fail;[max duration]" >> ./pipeline-result.txt
+        fi
+
+        if [ ! -f ./pipeline-result.json ]; then
+          jq -n \
+            --argjson dur "$$max_duration" \
+            --arg conc "$_PIPELINE_CONCURRENCY" \
+            '{
+              overall_success: false,
+              wall_duration_s: $$dur,
+              sum_project_duration_s: 0,
+              concurrency: ($$conc | tonumber? // 1),
+              projects: [
+                {
+                  dir: "Pipeline Timeout",
+                  wave: "unknown",
+                  status: "timeout",
+                  exit_code: 124,
+                  duration_s: $$dur,
+                  reason: "Outer pipeline timeout or missing pipeline-result.json",
+                  concurrent_siblings: []
+                }
+              ]
+            }' > ./pipeline-result.json
         fi
     env:
       - 'APIGEE_ENV=$_APIGEE_ENV'
@@ -115,17 +248,22 @@ steps:
     args:
       - '-c'
       - |-
-        cat ./pipeline-result.txt | ./tools/pipeline-runner/cloud-logging.sh
+        if [ -f .pipeline-skip ]; then
+          echo "Skipping Cloud Logging (.pipeline-skip)"
+          exit 0
+        fi
+        ./tools/pipeline-runner/cloud-logging.sh
     env:
       - 'RUN_TYPE=$_RUN_TYPE'
       - 'BUILD_ID=$BUILD_ID'
+      - 'PROJECT_ID=$PROJECT_ID'
   - name: '${_REGISTRY_LOCATION}-docker.pkg.dev/$PROJECT_ID/devrel/devrel-pipeline:latest'
     id: 'Create GH Comment or Issue'
     entrypoint: 'sh'
     args:
       - '-c'
       - |-
-        cat ./pipeline-result.txt | ./tools/pipeline-runner/github-api.sh
+        ./tools/pipeline-runner/github-api.sh
     env:
       - 'BUILD_ID=$BUILD_ID'
       - 'PROJECT_ID=$PROJECT_ID'
@@ -142,7 +280,7 @@ steps:
     args:
       - '-c'
       - |-
-        ! grep -q 'fail' ./pipeline-result.txt
+        jq -e '.overall_success == true' ./pipeline-result.json
 availableSecrets:
   secretManager:
     - versionName: projects/$PROJECT_ID/secrets/devrel_apigee_pass/versions/latest
@@ -155,7 +293,6 @@ options:
   machineType: 'E2_HIGHCPU_8'
   logging: GCS_ONLY
 timeout: 9000s # 150min (needs to be updated with max_duration of pipeline)
-images: ['${_REGISTRY_LOCATION}-docker.pkg.dev/$PROJECT_ID/devrel/devrel-pipeline']
 substitutions:
   _APIGEE_ORG: my-org
   _APIGEE_ENV: my-env
@@ -171,4 +308,7 @@ substitutions:
   _GH_BOT_NAME: 'apigee-devrel-bot'
   _REGISTRY_LOCATION: europe
   _RUN_TYPE: unknown
+  _PIPELINE_CONCURRENCY: '1'
+  _REBUILD_IMAGE: 'false'
+  _PROJECT_TIMEOUT: '1800'
   #_PR_NUMBER: '' # automatically set for PRs

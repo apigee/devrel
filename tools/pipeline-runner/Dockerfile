@@ -50,10 +50,11 @@ RUN apk add --no-cache \
   make \
   yq \
   protobuf-dev \
-  dbus
+  dbus \
+  python3
 
-# Install gcloud alpha component for non-interactive alpha CLI usage
-RUN gcloud components install alpha --quiet
+# Install gcloud alpha and beta components for non-interactive CLI usage
+RUN gcloud components install alpha beta --quiet
 
 # Reduce nighly log (note: -ntp requires maven 3.6.1+)
 RUN mv /usr/bin/mvn /usr/bin/_mvn &&\
@@ -64,6 +65,13 @@ RUN mv /usr/bin/mvn /usr/bin/_mvn &&\
 RUN wget -qO- https://github.com/googlecodelabs/tools/releases/download/v2.2.6/claat-linux-amd64 > /usr/local/bin/claat
 RUN chmod +x /usr/local/bin/claat
 
+# install apigeecli
+RUN APIGEECLI_VERSION=v2.17.0 && \
+  curl -fsSL "https://github.com/apigee/apigeecli/releases/download/${APIGEECLI_VERSION}/apigeecli_${APIGEECLI_VERSION}_Linux_x86_64.zip" -o /tmp/apigeecli.zip && \
+  unzip -p /tmp/apigeecli.zip "apigeecli_${APIGEECLI_VERSION}_Linux_x86_64/apigeecli" > /usr/local/bin/apigeecli && \
+  chmod +x /usr/local/bin/apigeecli && \
+  rm -f /tmp/apigeecli.zip
+
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
   PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 
@@ -71,6 +79,7 @@ RUN npm install --global puppeteer@5.2.1 apigeelint@2.10.0
 
 # add our tooling scripts
 COPY *.sh /usr/bin/
+COPY orchestrator.py concurrency.json /usr/bin/
 
 # Run script
 WORKDIR /home
