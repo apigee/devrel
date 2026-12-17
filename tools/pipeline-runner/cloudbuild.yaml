@@ -148,6 +148,8 @@ steps:
             --destination="$$DEST" \
             --no-push \
             --cache=true \
+            --cache-repo="${_REGISTRY_LOCATION}-docker.pkg.dev/$PROJECT_ID/devrel/devrel-pipeline/cache" \
+            --no-push-cache \
             --cache-ttl=48h
         fi
   - name: '${_REGISTRY_LOCATION}-docker.pkg.dev/$PROJECT_ID/devrel/devrel-pipeline:latest'
