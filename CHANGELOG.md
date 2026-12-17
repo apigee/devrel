@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.22.1](https://github.com/apigee/devrel/compare/v1.22.0...v1.22.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **ci:** add write permissions and pin actions in gh-pages workflow ([6909993](https://github.com/apigee/devrel/commit/69099937af3ed9d9c27d93925f5769d22dea09f6))
+* **ci:** add write permissions and pin actions in gh-pages workflow ([9ccd694](https://github.com/apigee/devrel/commit/9ccd69400f074bb2e18db78d45e47f6a234e957d))
+* **ci:** fix yamllint blank line and comment spacing in gh-pages workflow ([f858a08](https://github.com/apigee/devrel/commit/f858a089642a7b8ac6bd3e36899bd0bbbcaeb2c4))
+
 ## [1.22.0](https://github.com/apigee/devrel/compare/v1.21.0...v1.22.0) (2026-12-17)
 
 
