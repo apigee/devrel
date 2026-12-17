@@ -54,29 +54,12 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v5
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          node-version: "14"
-      - name: Install Linter dependencies
-        run: npm install
-      - name: Run Mega Linter
-        uses: nvuillam/mega-linter@v4
-        env:
-          DEFAULT_BRANCH: main
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VALIDATE_JAVASCRIPT_STANDARD: false
-          VALIDATE_GHERKIN: false
-          VALIDATE_JSCPD: false
-          SPELL_MISSPELL_DISABLE_ERRORS: true
-          SPELL_CSPELL_DISABLE_ERRORS: true
-          COPYPASTE_JSCPD_DISABLE_ERRORS: true
-          LINTER_RULES_PATH: "."
-          GROOVY_NPM_GROOVY_LINT_FILTER_REGEX_EXCLUDE: "Jenkinsfile"
-          MARKDOWN_MARKDOWN_LINK_CHECK_DISABLE_ERRORS: true
-          PYTHON_MYPY_DISABLE_ERRORS: true
-          PYTHON_BANDIT_FILTER_REGEX_EXCLUDE: "tests"
-          FILTER_REGEX_EXCLUDE: ".*apigee-edge-to-x-migration-tool.*"
+          python-version: "3.13"
+      - name: Run pre-commit
+        uses: pre-commit/action@v3.0.1
 
   commit-messages:
     name: Conventional Commits Lint
