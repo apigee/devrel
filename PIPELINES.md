@@ -13,7 +13,7 @@ The `pipeline.sh` script:
   review
 - depends on external configuration parameters in the form of environment
   variables to let the pipeline target Apigee X and Edge organizations
-- runs in a Docker container that you can see [here](./tools/pipeline-runner/Dockerfile)
+- runs in a Docker container defined in the [pipeline-runner Dockerfile](./tools/pipeline-runner/Dockerfile)
 
   You can run a pipeline locally:
 
@@ -42,7 +42,7 @@ The `pipeline.sh` script:
   docker build -t devrel-pipeline-runner:local ./tools/pipeline-runner
   ```
 
-A simple example of a pipeline can be found [here](./references/js-callout/pipeline.sh)
+A simple example of a pipeline can be found in [`references/js-callout/pipeline.sh`](./references/js-callout/pipeline.sh)
 
 ### Environment Variables
 
@@ -64,12 +64,12 @@ The pipeline context also has the `gcloud` context of a serviceaccount user
 
 ## Static Checks
 
-Static code checks such as [Mega Linter](https://megalinter.github.io/)
+Static code checks via [pre-commit](https://pre-commit.com/)
  are part of the linter workflow. They do not need to be included in your
  pipeline script. We recommend you allow the DevRel [workflows](.github/workflows)
  to automatically run on your fork as this is simpler than running locally. In case
- the workflows are disabled, you can manually enable them again as described
- [here](https://docs.github.com/en/actions/managing-workflow-runs/disabling-and-enabling-a-workflow).
+ the workflows are disabled, you can manually enable them again as described in
+ [Disabling and enabling a workflow](https://docs.github.com/en/actions/managing-workflow-runs/disabling-and-enabling-a-workflow).
  We don't mind if the Pull Request fails at first due to these checks!
 
 ## GitHub Pages
@@ -77,4 +77,4 @@ Static code checks such as [Mega Linter](https://megalinter.github.io/)
 If you would like to generate static HTML as part of your project, you can
 create a `generate-docs.sh` script. This script should generate static HTML in
  the subdirectory `./generated/docs`, which is deployed to GitHub
- pages. You can see an example using CodeLabs [here](./labs/best-practices-hackathon/generate-docs.sh).
+ pages. You can see an example using CodeLabs in [`generate-docs.sh`](./labs/best-practices-hackathon/generate-docs.sh).

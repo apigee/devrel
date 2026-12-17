@@ -1,5 +1,62 @@
 # Changelog
 
+## [1.22.0](https://github.com/apigee/devrel/compare/v1.21.0...v1.22.0) (2026-12-17)
+
+
+### Features
+
+* added missing license headers & CODEOWNERS entry ([cf8f22f](https://github.com/apigee/devrel/commit/cf8f22fd8dfe2739df93c2cb60d0071edd57a7f5))
+* added new tool apigee-proxy-modifier-validator ([82f8ce2](https://github.com/apigee/devrel/commit/82f8ce2ea5b621950ba45f660d2ad53ccfa31d66))
+* **apigee-skills-serving:** add bin/install-skill-finder.sh + bin/install-skill-publisher.sh ([df3ae71](https://github.com/apigee/devrel/commit/df3ae710564eb10bf3867d4ae5229b016454124f))
+* **apigee-skills-serving:** add bin/provision.sh (customer bootstrap) ([e0cbc4f](https://github.com/apigee/devrel/commit/e0cbc4fae740297a075fc8f79ee68c7630816b0c))
+* **apigee-skills-serving:** add reference for Apigee API hub as agent skill catalog ([5d292b6](https://github.com/apigee/devrel/commit/5d292b62a77676795610b873e512f9f489d73d24))
+* **apigee-skills-serving:** add reference for Apigee API hub as agent skill catalog ([b2c61d9](https://github.com/apigee/devrel/commit/b2c61d96aefa5c1d46101d96c0a3e2c1f849d118))
+* **apigee-skills-serving:** add skill-finder + skill-publisher + one-line provisioning ([5a8ba69](https://github.com/apigee/devrel/commit/5a8ba6923608bd4ecf80ecb19df1e08b29580c91))
+* **apigee-skills-serving:** add skill-finder + skill-publisher skills (multi-key trust) ([babed2e](https://github.com/apigee/devrel/commit/babed2e69f465235d2a79af493d36036abe53ac8))
+* bumped gh action version for  docker/login-action ([a1d9383](https://github.com/apigee/devrel/commit/a1d938326ade1e9e3bff6e1f588309c1e1e1fb41))
+* bumped gh action versions ([adc082c](https://github.com/apigee/devrel/commit/adc082c2b13972a29898259e802b533ca609eea9))
+* fixed flake8 and pylint errors ([aa2f3db](https://github.com/apigee/devrel/commit/aa2f3db7a4ef27f7cde4b71f406035bc427a3335))
+* fixed pylint errors and added pylintrc ([0334d97](https://github.com/apigee/devrel/commit/0334d97b5be992f84ef86c5425cb9f165db994d3))
+* introducing apigee edge to x migration tool ([38876f1](https://github.com/apigee/devrel/commit/38876f1eeb5de121ff6208e854bf49ef1d2e4ed5))
+* Introducing Apigee Edge to X Migration Tool ([8368df2](https://github.com/apigee/devrel/commit/8368df253e067034d32b4618572883d3f3b4af01))
+* Introducing Apigee Edge to X Migration Tool ([e2d3b9c](https://github.com/apigee/devrel/commit/e2d3b9c2590810d2d556bf772876a5010d4b0326))
+* refactor pipeline.sh script ([b071c5a](https://github.com/apigee/devrel/commit/b071c5aea0b336e12adff92960bc7bdcb4e34e87))
+* **tool:** first version of pipeline.sh ([7352ef4](https://github.com/apigee/devrel/commit/7352ef4a0f9ac13a09f3b6dd406f312f245d7caf))
+* **tools:** add apigee-config-diff tool ([6a2a0ca](https://github.com/apigee/devrel/commit/6a2a0ca114b435c4422054759afeb4ba396adcf3))
+* updated base readme ([4e5115c](https://github.com/apigee/devrel/commit/4e5115c828489aab86210392c5b5bfd012933b37))
+* updated readmde ([7da0e03](https://github.com/apigee/devrel/commit/7da0e032da1e3e62ea93e5b659ba7b1683174d17))
+* updated readme ([2c39f31](https://github.com/apigee/devrel/commit/2c39f31956d037f2ab4ac94bf93744ddfde8b12a))
+* updated readme and pipeline.sh comments ([590135a](https://github.com/apigee/devrel/commit/590135a3a91259e7c11fd3a44e66cd11cfc012df))
+* updated readme and pipeline.sh comments ([2e13123](https://github.com/apigee/devrel/commit/2e131230d4c35884c3fda1e0265192ef8daba59e))
+
+
+### Bug Fixes
+
+* add local eslintrc to overwrite default config ([54cd864](https://github.com/apigee/devrel/commit/54cd8648fe50a236e27214e756f0eb57648624f3))
+* **apigee-skills-serving:** add missing _remove_file helper in demo-cleanup.sh ([dc1c40c](https://github.com/apigee/devrel/commit/dc1c40c54ef53fd178e35f2cec771c1e14a0b5fe))
+* **apigee-skills-serving:** address PR [#891](https://github.com/apigee/devrel/issues/891) review comments ([4beed4f](https://github.com/apigee/devrel/commit/4beed4fb5b606f8abc79ea700b3ce8ef07a5137f))
+* **apigee-skills-serving:** make watcher_probe test root-safe via mkdir patch ([ba0a370](https://github.com/apigee/devrel/commit/ba0a3706f8d678a78e1f83ceda3f3a102fd060aa))
+* **apigee-skills-serving:** replace SC2015 anti-pattern in demo-cleanup.sh ([5c2650d](https://github.com/apigee/devrel/commit/5c2650d43b2343d8d9e9311c8faac1aed902773f))
+* **apigee-skills-serving:** run env export before pre-flight check ([3a02054](https://github.com/apigee/devrel/commit/3a02054ded2f37e67a9d63fc87321f03e6f47393))
+* **apigee-skills-serving:** satisfy flake8, bandit, yamllint from CI ([76fdc1c](https://github.com/apigee/devrel/commit/76fdc1cb356c65ecc575b22df1c6e35e3cd49235))
+* **apigee-skills-serving:** satisfy isort + add license headers to tests ([eda2aa7](https://github.com/apigee/devrel/commit/eda2aa74273d186e4d1c85db08c72d5bfcbfb1eb))
+* **apigee-skills-serving:** satisfy megalinter (bandit + flake8) in skill-finder scripts ([362c97a](https://github.com/apigee/devrel/commit/362c97a59d839054811a8c6c97c2843ec1da7387))
+* **apigee-skills-serving:** unwrap isort imports for CI's line-length=100 ([11d54be](https://github.com/apigee/devrel/commit/11d54be837b5c57d9551cac92a1c7409d968531e))
+* **ci:** pin release-please-action to commit sha ([a42099a](https://github.com/apigee/devrel/commit/a42099a47ba79e68bedaef35af3a118dfd5a41e0))
+* **ci:** update release-please workflow token and inputs ([d86b852](https://github.com/apigee/devrel/commit/d86b852557f62fa03bd1c08003dc89e13acdf2f4))
+* **ci:** update release-please workflow token and inputs ([1f5c939](https://github.com/apigee/devrel/commit/1f5c9395cbb6128c2198621296047ad7472cec3c))
+* fixed bandit errors ([063fa31](https://github.com/apigee/devrel/commit/063fa317ecc8cd8ba03293899677907292233104))
+* fixed pylint issues ([f6f7e9a](https://github.com/apigee/devrel/commit/f6f7e9a658e0ea486caf77daa3bf6ed885dc996e))
+* greedier match to support local vs pipeline exec ([1a52340](https://github.com/apigee/devrel/commit/1a523405a777142f22d97cbaee39aa73554c9276))
+* greedier match to support local vs pipeline exec ([eebd80e](https://github.com/apigee/devrel/commit/eebd80e35542b5f657444badd317d75b38788b56))
+* **pipeline:** change config extension to support new version of commitlint ([7b7e9d5](https://github.com/apigee/devrel/commit/7b7e9d5d55214887d002709b29cb9f4247296e14))
+* **pipeline:** isolate sackmesser re-import config and upgrade pipeline runner to Go 1.24 ([26580a5](https://github.com/apigee/devrel/commit/26580a5590abbd56a84ebb5cfe63f98141f84be0))
+* **pipeline:** isolate sackmesser re-import config and upgrade pipeline runner to Go 1.24 ([2606338](https://github.com/apigee/devrel/commit/26063386598d1db7f1819526f1b2bc342532e6e5))
+* **pipeline:** resolve nightly pipeline timeout and sub-project failures ([d0edca9](https://github.com/apigee/devrel/commit/d0edca9ea5ea359ed8db8dcc335c813f30f83791))
+* **pipeline:** resolve nightly pipeline timeout and sub-project failures ([ef6b675](https://github.com/apigee/devrel/commit/ef6b675bba61cdf40d753c079003530681f5bc3f))
+* **pipeline:** resolve remaining failures in data-api, southbound-mtls, sackmesser, and grpc-http-gateway-generator ([2561372](https://github.com/apigee/devrel/commit/2561372ec1d4a7303a1ab6abd325d6270b126710))
+* **pipeline:** resolve remaining failures in data-api, southbound-mtls, sackmesser, and grpc-http-gateway-generator ([f5d3614](https://github.com/apigee/devrel/commit/f5d3614e4d12d85406ed514c76f0db75871d8ad1))
+
 ## [1.21.0](https://github.com/apigee/devrel/compare/v1.20.0...v1.21.0) (2024-12-20)
 
 

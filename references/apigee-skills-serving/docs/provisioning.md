@@ -79,6 +79,7 @@ will find, verify, and install the matching skill.
 ### Step 0: preflight
 
 Verifies:
+
 - Required tools (`gcloud`, `python3`, `curl`) are on PATH.
 - ADC is set up and returns a token.
 - A per-user Python venv exists at

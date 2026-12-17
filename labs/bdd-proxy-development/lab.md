@@ -39,8 +39,8 @@ Lets get started!
 Duration: 0:30:00
 
 An Apigee organisation (X or Hybrid) configured for external exposure is
-required to complete this lab. See
-[here](https://github.com/apigee/devrel/tree/main/tools/apigee-x-trial-provision)
+required to complete this lab. See the
+[Apigee X trial provisioning tool](https://github.com/apigee/devrel/tree/main/tools/apigee-x-trial-provision)
 for details on provisioning an Apigee X evaluation organisation.
 
 ### Tools

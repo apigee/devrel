@@ -20,10 +20,19 @@
  the repository and make your contribution - please don't make changes to
  multiple projects in the same Pull Request!
 - Ensure that your project has a [`pipeline.sh`](./PIPELINES.md) in the root of
- your project - see [here](./PIPELINES.md) for more
+ your project - see [PIPELINES.md](./PIPELINES.md) for more
 - Put the [Apache 2.0](https://opensource.google/docs/releasing/preparing/#Apache-header)
  license header in your source files (you might [automate](https://github.com/google/addlicense)
  this!)
+- Install and run [pre-commit](https://pre-commit.com/) locally to run the same
+ linters used in CI before submitting your Pull Request:
+
+  ```sh
+  pip install pre-commit
+  pre-commit install
+  pre-commit run --all-files
+  ```
+
 - New projects, need a line in the [CODEOWNERS](./CODEOWNERS) file to declare [ownership](https://docs.github.com/en/github/creating-cloning-and-archiving-repositories/about-code-owners)
 - Create a [Pull Request](https://docs.github.com/en/github/collaborating-with-issues-and-pull-requests/creating-a-pull-request)
  with a description of your contribution
@@ -33,7 +42,7 @@
 
 ## Pull Request Checks
 
-- Linter [Mega Linter](https://megalinter.github.io)
+- Linter [pre-commit](https://pre-commit.com/)
 - Apache 2.0 [License](https://opensource.google/docs/releasing/preparing/#license-file)
  checks
 - All projects are listed in [CODEOWNERS](./CODEOWNERS) and [README](./README.md)

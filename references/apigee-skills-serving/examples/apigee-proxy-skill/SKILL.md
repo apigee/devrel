@@ -24,7 +24,6 @@ proxies (Apigee X / hybrid) by orchestrating the 18 MCP tools exposed
 by the `apigee-proxy-skill` MCP server. This document is the single
 source of truth for how the host AI runtime should drive that server.
 
-
 ## 1. When to use this skill
 
 Use this skill when the user wants to:
@@ -84,7 +83,7 @@ the container.
 ### 2.1 Read-only tools (auto-retry once on transient error)
 
 | Tool | Purpose |
-|:--|:--|
+| :-- | :-- |
 | `list_policies` | Return the supported policy catalog filtered by platform (`x` / `hybrid`). |
 | `list_deployments` | List current revision per environment for a proxy (warns at > 10 revisions). |
 | `list_resources` | Inventory bundle resources by scope / type; report orphans and dangling refs. |
@@ -93,7 +92,7 @@ the container.
 ### 2.2 File-emitting tools (no auto-retry)
 
 | Tool | Purpose |
-|:--|:--|
+| :-- | :-- |
 | `scaffold_proxy` | Emit a fresh bundle skeleton: manifest, ProxyEndpoint, TargetEndpoint, `proxy.config.yaml`. |
 | `add_policy` | Render one of 25 policy templates into the bundle and wire it into the correct flow. |
 | `scaffold_resource` | Emit a starter resource file (hello-world JS, Java pom + class, OAS 3.0, XSLT identity, ...). |
@@ -108,7 +107,7 @@ the container.
 ### 2.3 Apigee-mutating tools (no auto-retry)
 
 | Tool | Purpose |
-|:--|:--|
+| :-- | :-- |
 | `upload_proxy` | POST the ZIP to `apis.create`. Returns `retryable=false` on `apigee_unavailable`. |
 | `deploy_revision` | Deploy a revision; poll `apis.deployments.list` every 5s up to 300s. |
 | `provision_config` | Create-if-missing TargetServer / KVM / PropertySet. Dry-run unless `confirm=true`. |
@@ -139,21 +138,21 @@ Three invariants every host runtime must respect:
 
 ### 3.1 The 13-member closed `error.kind` set
 
-| Kind                      | Meaning                                            | `retryable` default |
-|:--------------------------|:---------------------------------------------------|:--------------------|
-| `input_invalid`           | Validation rejected the input.                     | `false`             |
-| `path_unsafe`             | A `files[].path` would escape the working tree.    | `false`             |
-| `platform_not_supported`  | Policy not available on the declared platform.     | `false`             |
-| `policy_unknown`          | Policy name not in the catalog.                    | `false`             |
-| `resource_unknown`        | Resource type not in the v1 supported set.         | `false`             |
-| `bundle_invalid`          | Bundle failed structural validation.               | `false`             |
-| `auth_missing_token`      | No bearer token on the request.                    | `false`             |
-| `auth_invalid_token`      | Signature / `exp` / `iss` / `aud` failed.          | `false`             |
-| `auth_invalid_audience`   | `aud` did not match the canonical MCP URI.         | `false`             |
-| `apigee_forbidden`        | Apigee returned 403.                               | `false`             |
-| `apigee_not_found`        | Apigee returned 404.                               | `false`             |
-| `apigee_conflict`         | Apigee returned 409 (e.g., revision already exists).| `false`             |
-| `apigee_unavailable`      | Apigee returned 5xx / network error.               | varies, **`false` for `upload_proxy`** |
+| Kind | Meaning | `retryable` default |
+| :--- | :--- | :--- |
+| `input_invalid` | Validation rejected the input. | `false` |
+| `path_unsafe` | A `files[].path` would escape the working tree. | `false` |
+| `platform_not_supported` | Policy not available on the declared platform. | `false` |
+| `policy_unknown` | Policy name not in the catalog. | `false` |
+| `resource_unknown` | Resource type not in the v1 supported set. | `false` |
+| `bundle_invalid` | Bundle failed structural validation. | `false` |
+| `auth_missing_token` | No bearer token on the request. | `false` |
+| `auth_invalid_token` | Signature / `exp` / `iss` / `aud` failed. | `false` |
+| `auth_invalid_audience` | `aud` did not match the canonical MCP URI. | `false` |
+| `apigee_forbidden` | Apigee returned 403. | `false` |
+| `apigee_not_found` | Apigee returned 404. | `false` |
+| `apigee_conflict` | Apigee returned 409 (e.g., revision already exists). | `false` |
+| `apigee_unavailable` | Apigee returned 5xx / network error. | varies, **`false` for `upload_proxy`** |
 
 The `auth_*` family is produced by the bearer-token validator.
 The `apigee_*` family is produced by the Apigee client wrapper.
@@ -254,10 +253,10 @@ identity issuer.
 
 The MCP server selects exactly two behaviors from `APIGEE_PROXY_SKILL_MODE`:
 
-| Behavior              | `local`              | `remote`                                 |
-|:----------------------|:---------------------|:-----------------------------------------|
-| Bind address          | `127.0.0.1:8080`     | `0.0.0.0:8080` (Cloud Run requirement)   |
-| Accepted token issuers | permissive local set | strict IAP / IAM issuer                  |
+| Behavior | `local` | `remote` |
+| :--- | :--- | :--- |
+| Bind address | `127.0.0.1:8080` | `0.0.0.0:8080` (Cloud Run requirement) |
+| Accepted token issuers | permissive local set | strict IAP / IAM issuer |
 
 Local mode is the default. Cloud Run sets `K_SERVICE`; if that
 variable is present and `APIGEE_PROXY_SKILL_MODE != remote`, the
@@ -343,7 +342,7 @@ Drift is expected only when:
 ## 10. Common rationalizations
 
 | Rationalization | Why it fails (see notes below) |
-|:--|:--|
+| :-- | :-- |
 | Skip `recommend_config_strategy` and hardcode a secret. | See R1. |
 | `validate_bundle` returned warnings, not errors — package anyway. | See R2. |
 | `upload_proxy` returned 5xx — auto-retry like read tools. | See R3. |
@@ -407,7 +406,7 @@ small enough to validate end-to-end:
 - **Node.js resource type** (Edge-only `Node` policy and
   `apiproxy/nodejs` target).
 - **Edge-specific `OASValidation` workarounds** (`JSONThreatProtection`
-  + `ExtractVariables` pattern).
+  - `ExtractVariables` pattern).
 - **Token caching**. Each Apigee call performs a fresh STS exchange.
 - **In-place KVM container update**. v1 updates entries only; the
   container is created if missing but never modified.

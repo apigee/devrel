@@ -90,9 +90,9 @@ Once the threat-protect API Proxy has been installed on a target organization
  endpoints and method available for each of them:
 
 | Endpoint | Available method + URI |
-|:----|:---|
-|XML threat test |GET /threats/v1/xml|
-|JSON threat test   | GET /threats/v1/json |
+| :--- | :--- |
+| XML threat test | GET /threats/v1/xml |
+| JSON threat test | GET /threats/v1/json |
 
 ### Endpoints details
 
@@ -101,23 +101,23 @@ list of required parameters for each of them:
 
 #### XML
 
-| HTTP Method | Base Path |Endpoint URI |
-|:----|:----|:----|
-| GET |/threats/v1 |/xml |
+| HTTP Method | Base Path | Endpoint URI |
+| :--- | :--- | :--- |
+| GET | /threats/v1 | /xml |
 
 #### JSON
 
-| HTTP Method | Base Path |Endpoint URI |
-|:----|:----|:----|
-| GET |/threats/v1 |/json |
+| HTTP Method | Base Path | Endpoint URI |
+| :--- | :--- | :--- |
+| GET | /threats/v1 | /json |
 
 #### List of parameters
 
-| Name| Type (query/header/form) | Value | Required (yes/no) |
-|:----|:-----:|:----:|:----:|
+| Name | Type (query/header/form) | Value | Required (yes/no) |
+| :---- | :-----: | :----: | :----: |
 | width | query | integer | no |
 | height | query | integer | no |
-| length | query | integer| no |
+| length | query | integer | no |
 | depth | query | integer (min. depth = 3)* | no |
 
 (\*): *due to the structure of XML and JSON contents generated*.

@@ -274,7 +274,7 @@ The default Apigee install includes a /hello-world proxy. In this section we wil
 
 9. Like before, visit the $AUTH_URL in a browser
 
-     - Authenticate as testuser@testdomain.com
+     - Authenticate as <testuser@testdomain.com>
      - Copy the authorization code from the response
 
      ![Auth code](assets/apigee-proxy-auth-code.png)

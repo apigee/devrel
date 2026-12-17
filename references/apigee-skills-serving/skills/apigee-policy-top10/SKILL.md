@@ -26,7 +26,7 @@ are running in. The downstream behaviour and output contract are
 identical.
 
 | Runtime | How you invoke `top10.py` |
-|:--------|:--------------------------|
+| :-------- | :-------------------------- |
 | **OpenCode** | Use the `!`bash`` injection below. OpenCode auto-executes the bash on SKILL.md load. |
 | Gemini CLI / Claude Code / other agents | (install location varies; consult the agent's documentation) |
 | **Any other runtime** | Invoke `top10.py` via whatever bash mechanism the runtime provides, substituting `${SKILL_DIR}` with the install path and `${APIGEE_ORG}` with the value from the shell environment. |

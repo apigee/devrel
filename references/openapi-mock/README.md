@@ -1,4 +1,4 @@
-# OpenAPI Mock API Proxy 
+# OpenAPI Mock API Proxy
 <!--
   Copyright 2024 Google LLC
 
@@ -25,7 +25,6 @@ The reference mock API proxy supports the following features.
 * [Dynamic Response Content Type](#dynamic-response-content-type) (using a custom [JavaScript](https://cloud.google.com/apigee/docs/api-platform/reference/policies/javascript-policy) policy)
 * [Dynamic Response Body](#dynamic-response-body) (using a custom [JavaScript](https://cloud.google.com/apigee/docs/api-platform/reference/policies/javascript-policy) policy)
 
-
 ## Customizing The Mock API Proxy
 
 This [reference implementation](./apiproxy) provides a solid foundation for building your own mock API proxy. You can customize it by adding your own policies, modifying the existing configuration, and using your own OpenAPI specification. This is a great way to learn about Apigee or to achieve more advanced customizations.
@@ -37,7 +36,6 @@ At the very minimum, you have to:
 
 > The OpenAPI 3 spec file has to be in JSON format.
 > This is so that it can be used by the main JavaScript policy.
-
 
 Then, you can use the [Apigee CLI](https://github.com/apigee/apigeecli/releases/) tool, and run the following command to deploy the mock API proxy. e.g.
 
@@ -58,7 +56,7 @@ apigeecli apis create bundle \
 
 **Looking for a faster way?**
 
-If you just need to quickly generate a mock API proxy from your OpenAPI 3 spec, the [apigee-go-gen](https://apigee.github.io/apigee-go-gen/installation/) tool can help. 
+If you just need to quickly generate a mock API proxy from your OpenAPI 3 spec, the [apigee-go-gen](https://apigee.github.io/apigee-go-gen/installation/) tool can help.
 
 The tool's [mock oas](https://apigee.github.io/apigee-go-gen/mock/mock-openapi-description/) command automates the process, saving you time and effort.
 
@@ -69,6 +67,7 @@ apigee-go-gen mock oas \
     --input ./examples/specs/oas3/petstore.yaml \
     --output ./out/mock-apiproxies/petstore.zip
 ```
+
 It is that simple. All the information needed to generate the mock API proxy is derived from the input spec itself.
 
 Under the hood, it is using the same reference implementation JavaScript policy from this repo.
@@ -102,7 +101,7 @@ This helps you catch errors in your client code early on.
 
 You can disable request validation by passing the header:
 
-```
+```http
 Mock-Validate-Request: false
 ```
 
@@ -134,7 +133,6 @@ The reference mock API proxy automatically selects the `Content-Type` for respon
 
 If you use both `Accept` and `Mock-Fuzz`, the `Accept` header will take precedence.
 
-
 ### Dynamic Response Body
 
 The reference mock API proxy generates realistic response bodies based on your OpenAPI spec.
@@ -150,7 +148,6 @@ Here's how it determines what to send back for any particular operation's respon
 4. **Generates from schema:** As a last resort, the proxy will generate a random example based on the response schema. This works for JSON, YAML, and XML.
 
 You can use the `Mock-Fuzz: true` header to force the proxy to always generate a random example from the schema, even if other static examples are available.
-
 
 ### Repeatable API Responses
 
@@ -178,38 +175,38 @@ The following fields are supported when generating examples from a JSON schema:
 * `$anyOf` - chooses a random schema
 * `$allOf` - combines all schemas
 * `object` type
-    * `required` field - all required properties are chosen
-    * `properties` field - a random set of properties is chosen
-    * `additionalProperties` field - only used when there are no `properties` defined
+  * `required` field - all required properties are chosen
+  * `properties` field - a random set of properties is chosen
+  * `additionalProperties` field - only used when there are no `properties` defined
 * `array` type
-    * `minItems`, `maxItems` fields - array length chosen randomly between these values
-    * `items` field - determines the type of array elements
-    * `prefixItems` (not supported yet)
+  * `minItems`, `maxItems` fields - array length chosen randomly between these values
+  * `items` field - determines the type of array elements
+  * `prefixItems` (not supported yet)
 * `null` type
 * `const` type
 * `boolean` type - true or false randomly chosen
 * `string` type
-    * `enum` field - a random value is chosen from the list
-    * `pattern` field (not supported yet)
-    * `format` field
-        * `date-time` format
-        * `date` format
-        * `time` format
-        * `email` format
-        * `uuid` format
-        * `uri` format
-        * `hostname` format
-        * `ipv4` format
-        * `ipv6` format
-        * `duration` format
-    * `minLength`, `maxLength` fields - string length chosen randomly between these values
+  * `enum` field - a random value is chosen from the list
+  * `pattern` field (not supported yet)
+  * `format` field
+    * `date-time` format
+    * `date` format
+    * `time` format
+    * `email` format
+    * `uuid` format
+    * `uri` format
+    * `hostname` format
+    * `ipv4` format
+    * `ipv6` format
+    * `duration` format
+  * `minLength`, `maxLength` fields - string length chosen randomly between these values
 * `integer` type
-    * `minimum`, `maximum` fields - a random integer value chosen randomly between these values
-    * `exclusiveMinimuim` field (boolean, JSON-Schema 4)
-    * `exclusiveMaximum` field (boolean, JSON-Schema 4)
-    * `multipleOf` field
+  * `minimum`, `maximum` fields - a random integer value chosen randomly between these values
+  * `exclusiveMinimuim` field (boolean, JSON-Schema 4)
+  * `exclusiveMaximum` field (boolean, JSON-Schema 4)
+  * `multipleOf` field
 * `number` type
-    * `minimum`, `maximum` fields - a random float value chosen randomly between these values
-    * `exclusiveMinimuim` field (boolean, JSON-Schema 4)
-    * `exclusiveMaximum` field (boolean, JSON-Schema 4)
-    * `multipleOf` field
+  * `minimum`, `maximum` fields - a random float value chosen randomly between these values
+  * `exclusiveMinimuim` field (boolean, JSON-Schema 4)
+  * `exclusiveMaximum` field (boolean, JSON-Schema 4)
+  * `multipleOf` field
