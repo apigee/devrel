@@ -51,14 +51,25 @@ REPORT_BODY=$(jq -r '
     else (.concurrent_siblings | join(", "))
     end;
 
+  def fmt_dur:
+    (. // 0 | floor) as $total |
+    ($total / 3600 | floor) as $h |
+    (($total % 3600) / 60 | floor) as $m |
+    ($total % 60) as $s |
+    [
+      (if $h > 0 then ($h | tostring) + "h" else empty end),
+      (if $m > 0 then ($m | tostring) + "m" else empty end),
+      (($s | tostring) + "s")
+    ] | join(" ");
+
   (.projects // []) as $projects |
   ($projects | length) as $total |
   ([$projects[] | select(.status != "pass" and .status != "na")]) as $failures |
   ([$projects[] | select(.status == "pass" or .status == "na")]) as $passes |
 
   "### Pipeline Report\n\n"
-  + "**Total Wall Time:** " + ((.wall_duration_s // 0) | tostring) + "s"
-  + " | **Cumulative Project Time:** " + ((.sum_project_duration_s // 0) | tostring) + "s"
+  + "**Total Wall Time:** " + ((.wall_duration_s // 0) | fmt_dur)
+  + " | **Cumulative Project Time:** " + ((.sum_project_duration_s // 0) | fmt_dur)
   + " | **Concurrency:** " + ((.concurrency // 1) | tostring) + "\n"
   + (
     if $total == 0 then
@@ -69,7 +80,7 @@ REPORT_BODY=$(jq -r '
           "\n#### Failures & Timeouts\n\n"
           + "| Pipeline | Result | Duration | Concurrent Siblings |\n"
           + "|----------|--------|----------|---------------------|\n"
-          + ($failures | map("| " + .dir + " | " + fail_badge + " | " + ((.duration_s // 0) | tostring) + "s | " + siblings_str + " |") | join("\n"))
+          + ($failures | map("| " + .dir + " | " + fail_badge + " | " + ((.duration_s // 0) | fmt_dur) + " | " + siblings_str + " |") | join("\n"))
           + "\n"
         else ""
         end
@@ -79,7 +90,7 @@ REPORT_BODY=$(jq -r '
           (
             "| Pipeline | Result | Duration |\n"
             + "|----------|--------|----------|\n"
-            + ($passes | map("| " + .dir + " | " + pass_badge + " | " + ((.duration_s // 0) | tostring) + "s |") | join("\n"))
+            + ($passes | map("| " + .dir + " | " + pass_badge + " | " + ((.duration_s // 0) | fmt_dur) + " |") | join("\n"))
           ) as $pass_table |
           if $total > 10 then
             "\n<details>\n<summary>Passing Projects (" + (($passes | length) | tostring) + ")</summary>\n\n"

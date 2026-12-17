@@ -310,7 +310,7 @@ substitutions:
   _GH_BOT_NAME: 'apigee-devrel-bot'
   _REGISTRY_LOCATION: europe
   _RUN_TYPE: unknown
-  _PIPELINE_CONCURRENCY: '1'
+  _PIPELINE_CONCURRENCY: '2'
   _REBUILD_IMAGE: 'false'
   _PROJECT_TIMEOUT: '1800'
   #_PR_NUMBER: '' # automatically set for PRs

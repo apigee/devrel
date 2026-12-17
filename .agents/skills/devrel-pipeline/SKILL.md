@@ -23,6 +23,7 @@ The same Cloud Build definition
 triggers, differentiated by substitutions:
 
 ### 1. Nightly Trigger
+
 - Runs on a scheduled Cloud Build trigger with `_CI_PROJECT=all`,
   `_CLEAN_ORG=true`, `_CREATE_GH_ISSUE=true`, and `_RUN_TYPE=nightly`.
 - Executes `pipeline.sh` for **every** sub-project in `references/*`, `labs/*`,
@@ -32,6 +33,7 @@ triggers, differentiated by substitutions:
   one is already open).
 
 ### 2. Pull Request Trigger
+
 - Runs on PRs with `_PR_NUMBER` set by Cloud Build.
 - In Step #0, [list-repo-changes.sh](../../../tools/pipeline-runner/list-repo-changes.sh)
   diffs against `origin/main` (excluding `*.md` files) and runs only the changed
@@ -160,6 +162,7 @@ Cloud Build substitutions and Secret Manager secrets:
 ## Setup & How to Run
 
 ### 1. One-Time GCP Project Setup
+
 Run [gcp-setup.sh](../../../tools/pipeline-runner/gcp-setup.sh) in the target
 Cloud Build project to enable `cloudbuild.googleapis.com` and
 `secretmanager.googleapis.com`, create the three secrets (`devrel_apigee_user`,
@@ -187,6 +190,7 @@ export APIGEE_PASS="..."
 > ```
 
 ### 2. Run on Cloud Build (Ad-Hoc)
+
 Submit a single sub-project (or `all`) from the repo root:
 
 ```sh
@@ -205,6 +209,7 @@ Additive Cloud Build substitutions supported by
 | `_PROJECT_TIMEOUT` | `'1800'` | Per-project timeout in seconds for synchronous sub-projects (async Wave 0 projects use `3600`s). |
 
 ### 3. Run Locally with Docker
+
 As documented in [PIPELINES.md](../../../PIPELINES.md), mount the repository,
 your local `gcloud` config (for Apigee X), and the Docker socket (for
 Docker-in-Docker sub-projects):

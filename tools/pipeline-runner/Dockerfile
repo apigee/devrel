@@ -67,7 +67,7 @@ RUN chmod +x /usr/local/bin/claat
 
 # install apigeecli
 RUN APIGEECLI_VERSION=v2.17.0 && \
-  curl -fsSL "https://github.com/apigee/apigeecli/releases/download/${APIGEECLI_VERSION}/apigeecli_${APIGEECLI_VERSION}_Linux_x86_64.zip" -o /tmp/apigeecli.zip && \
+  wget -qO /tmp/apigeecli.zip "https://github.com/apigee/apigeecli/releases/download/${APIGEECLI_VERSION}/apigeecli_${APIGEECLI_VERSION}_Linux_x86_64.zip" && \
   unzip -p /tmp/apigeecli.zip "apigeecli_${APIGEECLI_VERSION}_Linux_x86_64/apigeecli" > /usr/local/bin/apigeecli && \
   chmod +x /usr/local/bin/apigeecli && \
   rm -f /tmp/apigeecli.zip

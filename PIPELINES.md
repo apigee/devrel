@@ -51,16 +51,16 @@ A simple example of a pipeline can be found in [`references/js-callout/pipeline.
 Currently, pipelines tests can run against Apigee Edge or Apigee X. The
  following environment variables are available for this:
 
-| Variable               | Description                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------- |
-| `APIGEE_ORG`           | The name of the Apigee Edge organization                                                          |
-| `APIGEE_ENV`           | The name of the Apigee Edge environment                                                           |
-| `APIGEE_USER`          | The username of an admin user in this Apigee Edge org                                             |
-| `APIGEE_PASS`          | The password of the user above                                                                    |
-| `APIGEE_X_ORG`         | The name of the Apigee X organization                                                             |
-| `APIGEE_X_ENV`         | The name of the Apigee X environment                                                              |
-| `APIGEE_X_HOSTNAME`    | The hostname of the corresponding Apigee X env group                                              |
-| `PIPELINE_CONCURRENCY` | Optional. Number of parallel sub-project workers in Wave 2 (default: `1` for serial execution)    |
+| Variable               | Description                                                                                         |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| `APIGEE_ORG`           | The name of the Apigee Edge organization                                                            |
+| `APIGEE_ENV`           | The name of the Apigee Edge environment                                                             |
+| `APIGEE_USER`          | The username of an admin user in this Apigee Edge org                                               |
+| `APIGEE_PASS`          | The password of the user above                                                                      |
+| `APIGEE_X_ORG`         | The name of the Apigee X organization                                                               |
+| `APIGEE_X_ENV`         | The name of the Apigee X environment                                                                |
+| `APIGEE_X_HOSTNAME`    | The hostname of the corresponding Apigee X env group                                                |
+| `PIPELINE_CONCURRENCY` | Optional. Number of parallel sub-project workers in Wave 2 (default: `1` for serial execution)      |
 | `PROJECT_TIMEOUT`      | Optional. Per-project timeout in seconds for synchronous pipelines (default: `1800`; async: `3600`) |
 
 The pipeline context also has the `gcloud` context of a serviceaccount user

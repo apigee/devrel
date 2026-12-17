@@ -1,3 +1,17 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Offline unit tests for cloud-logging.sh and github-api.sh."""
 
 import json
@@ -332,7 +346,7 @@ else:
         self.assertEqual(calls[0]["url"], "https://api.github.com/repos/apigee/devrel/issues/42/comments")
         report = json.loads(calls[0]["data"])["body"]
         self.assertIn("**Total Wall Time:** 45s", report)
-        self.assertIn("**Cumulative Project Time:** 80s", report)
+        self.assertIn("**Cumulative Project Time:** 1m 20s", report)
         self.assertNotIn("<details>", report)
         self.assertIn("references/js-callout", report)
 
@@ -530,6 +544,94 @@ else:
         self.assertEqual(proc2.returncode, 0, proc2.stderr)
         self.assertEqual(len(self._read_curl_calls()), 2)
         self.assertIn("[INFO] No issue created", proc2.stdout)
+
+    def test_github_api_duration_formatting(self) -> None:
+        result_file = self._write_result(
+            {
+                "overall_success": False,
+                "wall_duration_s": 3725,
+                "sum_project_duration_s": 7455,
+                "concurrency": 2,
+                "projects": [
+                    {
+                        "dir": "references/zero-sec",
+                        "wave": "wave2",
+                        "status": "pass",
+                        "exit_code": 0,
+                        "duration_s": 0,
+                        "reason": None,
+                        "concurrent_siblings": [],
+                    },
+                    {
+                        "dir": "references/sec-only",
+                        "wave": "wave2",
+                        "status": "pass",
+                        "exit_code": 0,
+                        "duration_s": 45,
+                        "reason": None,
+                        "concurrent_siblings": [],
+                    },
+                    {
+                        "dir": "references/min-sec",
+                        "wave": "wave2",
+                        "status": "pass",
+                        "exit_code": 0,
+                        "duration_s": 125,
+                        "reason": None,
+                        "concurrent_siblings": [],
+                    },
+                    {
+                        "dir": "references/hr-sec",
+                        "wave": "wave2",
+                        "status": "fail",
+                        "exit_code": 1,
+                        "duration_s": 3605,
+                        "reason": "exit 1",
+                        "concurrent_siblings": [],
+                    },
+                    {
+                        "dir": "tools/hr-min-sec",
+                        "wave": "wave0",
+                        "status": "timeout",
+                        "exit_code": 124,
+                        "duration_s": 3725,
+                        "reason": "timeout",
+                        "concurrent_siblings": [],
+                    },
+                ],
+            }
+        )
+        env = self._base_env()
+        env.update(
+            {
+                "PIPELINE_RESULT_JSON": str(result_file),
+                "BUILD_ID": "b-dur",
+                "PROJECT_ID": "p-dur",
+                "PR_NUMBER": "99",
+                "SHORT_SHA": "abc1234",
+                "REPO_GH_ISSUE": "apigee/devrel",
+                "GH_BOT_NAME": "apigee-devrel-bot",
+                "GITHUB_TOKEN": "tok",
+            }
+        )
+        proc = subprocess.run(
+            ["bash", str(GITHUB_API_SH)],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        report = json.loads(self._read_curl_calls()[0]["data"])["body"]
+        # Header: 3725s = 1h 2m 5s, 7455s = 2h 4m 15s
+        self.assertIn("**Total Wall Time:** 1h 2m 5s", report)
+        self.assertIn("**Cumulative Project Time:** 2h 4m 15s", report)
+        # Per-project rows
+        self.assertIn("| references/zero-sec | ✅ pass | 0s |", report)
+        self.assertIn("| references/sec-only | ✅ pass | 45s |", report)
+        self.assertIn("| references/min-sec | ✅ pass | 2m 5s |", report)
+        self.assertIn("| references/hr-sec | ❌ fail (exit 1) | 1h 5s |", report)
+        self.assertIn("| tools/hr-min-sec | ⏱️ timeout (exit 124) | 1h 2m 5s |", report)
 
 
 if __name__ == "__main__":
