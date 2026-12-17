@@ -7,7 +7,6 @@
 /labs/eventarc-apihub                   @mat-613
 /references/cicd-pipeline               @danistrebel
 /references/cicd-sharedflow-pipeline    @ssvaidyanathan
-/references/cloud-logging-shared-flow   @danistrebel
 /references/cloud-runner                @danistrebel
 /references/common-shared-flows         @seymen @danistrebel @omidtahouri
 /references/data-api                    @danistrebel
@@ -25,6 +24,8 @@
 /references/recaptcha-enterprise        @joelgauci
 /references/southbound-mtls             @danistrebel
 /references/threat-protect              @joelgauci
+/references/openapi-mock                @micovery
+/references/apigee-skills-serving       @gsjurseth
 /tools/apigee-envoy-quickstart          @ganadurai
 /tools/apigee-openlegacy                @tomfi @joelgauci
 /tools/apigee-sackmesser                @danistrebel
@@ -39,3 +40,6 @@
 /tools/proxy-endpoint-unifier           @anaik91
 /tools/sf-dependency-list               @yuriylesyuk
 /tools/target-server-validator          @anaik91
+/tools/apigee-proxy-modifier-validator  @anaik91
+/tools/apigee-edge-to-x-migration-tool  @h-kopalle
+/tools/apigee-config-diff               @rickygodoy

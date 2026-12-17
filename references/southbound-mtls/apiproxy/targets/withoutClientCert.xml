@@ -26,6 +26,10 @@
         <Response/>
     </PostFlow>
     <HTTPTargetConnection>
+        <Properties>
+            <Property name="connect.timeout.millis">30000</Property>
+            <Property name="io.timeout.millis">55000</Property>
+        </Properties>
         <LoadBalancer>
             <Server name="badSSLWithoutClientCert"/>
         </LoadBalancer>

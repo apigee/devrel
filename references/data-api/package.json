@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "description": "API Proxy for Data Platforms",
   "scripts": {
-    "test": "npm i && npx cucumber-js test --publish-quiet"
+    "test": "npm i && npx cucumber-js test"
   },
   "dependencies": {
-    "@cucumber/cucumber": "^7.3.0",
+    "@cucumber/cucumber": "^12.6.0",
     "apickli": "^3.0.1"
   }
 }

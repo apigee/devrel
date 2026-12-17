@@ -14,12 +14,15 @@
   "devDependencies": {
     "@cucumber/cucumber": "^7.3.0",
     "apickli": "^3.0.1",
-    "apigeelint": "^2.13.0",
+    "apigeelint": "^2.84.6",
     "eslint": "^7.0.0",
     "eslint-config-prettier": "^6.11.0",
     "mocha": "^7.2.0",
     "nyc": "^15.1.0",
     "prettier": "^2.0.5",
     "sinon": "^9.0.2"
+  },
+  "overrides": {
+    "crypto-js": "^4.2.0"
   }
 }

@@ -1,6 +1,19 @@
 # Apigee DevRel
+<!--
+  Copyright 2024 Google LLC
 
-[![In Solidarity](https://github.com/jpoehnelt/in-solidarity-bot/raw/main/static//badge-flat.png)](https://github.com/apps/in-solidarity)
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
 
 Common solutions and tools developed by Apigee.
 
@@ -23,8 +36,6 @@ further to fit a particular use case.
 - [CI/CD Pipeline for Shared Flows](references/cicd-sharedflow-pipeline) -
   Reference implementation for a CI/CD Pipeline for Sharedflows using the Apigee
   Deploy Maven Plugin
-- [Cloud Logging Shared Flow](references/cloud-logging-shared-flow) -
-  Reference implementation for a shared flow to log to Google Cloud Logging
 - [Cloud Run](references/cloud-run) -
   Reference implementation for using Apigee to expose a Cloud Run Service
 - [Data API](references/data-api) - A reference implementation for using
@@ -59,6 +70,12 @@ further to fit a particular use case.
   API protection against bot leveraging reCAPTCHA enterprise
 - [Firestore Facade](references/firestore-facade) - Reference implementation
   for a long term caching/storage solution based on Cloud Firestore
+- [OpenAPI Mock](references/openapi-mock) - Reference implementation
+    for creating a mock API proxy from an OpenAPI 3 specification
+- [Apigee Skills Serving](references/apigee-skills-serving) -
+  Reference implementation for using Apigee API hub as a versioned,
+  signed catalog of agent skills (SKILL.md bundles) discoverable and
+  installable by LLM agent runtimes.
 
 ## Tools
 
@@ -94,6 +111,12 @@ Apigee products.
   A tool to validate all targets in Target Servers & Apigee API Proxy Bundles.
 - [gRPC to HTTP Gateway Generator](tools/grpc-http-gateway-generator) -
   Generate gateways to expose gRPC services with HTTP API management.
+- [Apigee Proxy Bundle Modifier & Validator](tools/apigee-proxy-modifier-validator) -
+  A tool to do batch modifications of API proxies when migrating to newer Apigee variants.
+- [Apigee Edge to X Migration Accelerator](/tools/apigee-edge-to-x-migration-tool) - A tool built on node.js to accelerate Apigee Edge to X migration.
+- [Apigee Config Diff Tool](tools/apigee-config-diff) -
+  A tool to find and deploy only the changes in Apigee configurations.
+  
 ## Labs
 
 This folder contains raw assets used to generate content to teach a particular

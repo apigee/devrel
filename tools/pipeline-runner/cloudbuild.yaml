@@ -56,23 +56,41 @@ steps:
     args:
       - '-c'
       - |-
-        max_duration=8760 # cloud build timeout minus 4m
+        set -e
+        max_duration=8100 # cloud build timeout minus 15m
         if [ -n "$_PR_NUMBER" ]; then
-          FULL_PIPELINE_REQUIRED=$(curl "https://api.github.com/repos/$_REPO_GH_ISSUE/issues/$_PR_NUMBER" | jq '.body |= ascii_downcase | .body | contains("[x] pr requires full pipeline run")' )
-          PROJECTS=$(list-repo-changes.sh)
+          PR_DATA="$(curl "https://api.github.com/repos/$_REPO_GH_ISSUE/issues/$_PR_NUMBER")"
+          FULL_PIPELINE_REQUIRED=$(printf '%s' "$$PR_DATA" | jq '.body |= ascii_downcase | .body | contains("[x] pr requires full pipeline run")' )
+          SELECTED_PROJECTS_FLAG=$(printf '%s' "$$PR_DATA" | jq '.body |= ascii_downcase | .body | contains("[x] test following projects (comma separated list):")')
+
+          # get a comma-separated list of folders of changed sub-projects
+          CHANGED_PROJECTS=$(list-repo-changes.sh)
+
+          # test only explicity subset of projects
+          if [ "$$SELECTED_PROJECTS_FLAG" = "true" ]; then
+            PROJECTS=$(printf "$$PR_DATA" | grep -o -i -E "test following projects \(comma separated list\): *.*" | cut -d ':' -f 2 | tr -d '[:space:]')
+            if [ -z "$$PROJECTS" ]; then
+              echo "SELECTED PROJECTS is empty. Please provide a list"
+              PROJECTS="$$CHANGED_PROJECTS"
+            fi
+          else
+            PROJECTS=$$CHANGED_PROJECTS
+          fi
+
           if [ "$$FULL_PIPELINE_REQUIRED" = "true" ]; then
             echo "Running Full Pipeline as required in the PR"
-            timeout "$$max_duration" run-pipelines.sh || true
-          elif [ -z "$$PROJECTS"]; then
+            timeout -k 30 "$$max_duration" run-pipelines.sh || true
+          elif [ -z "$$PROJECTS" ]; then
             echo "TOTAL PIPELINE (no change);pass;0" > ./pipeline-result.txt
           else
-            echo "PR includes changes in $$PROJECTS"
-            timeout "$$max_duration" run-pipelines.sh "$$PROJECTS" || true
+            echo "PR testing changes in the following projects: $$PROJECTS"
+            timeout -k 30 "$$max_duration" run-pipelines.sh "$$PROJECTS" || true
           fi
+
         elif [ "$_CI_PROJECT" = "all" ]; then
-          timeout "$$max_duration" run-pipelines.sh || true
+          timeout -k 30 "$$max_duration" run-pipelines.sh || true
         else
-          timeout "$$max_duration" run-pipelines.sh "$_CI_PROJECT" || true
+          timeout -k 30 "$$max_duration" run-pipelines.sh "$_CI_PROJECT" || true
         fi
 
         if [ ! -f ./pipeline-result.txt ]; then
@@ -136,7 +154,7 @@ availableSecrets:
 options:
   machineType: 'E2_HIGHCPU_8'
   logging: GCS_ONLY
-timeout: 9000s # 120min (needs to be updated with max_duration of pipeline)
+timeout: 9000s # 150min (needs to be updated with max_duration of pipeline)
 images: ['${_REGISTRY_LOCATION}-docker.pkg.dev/$PROJECT_ID/devrel/devrel-pipeline']
 substitutions:
   _APIGEE_ORG: my-org
