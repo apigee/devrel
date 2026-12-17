@@ -130,6 +130,7 @@ technical or non-technical topic.
 - [Identity facade with Okta](labs/idp-okta-integration) [(web)](https://apigee.github.io/devrel/labs/idp-okta-integration)
   A 300 level lab that shows how to configure the Apigee Identity Facade with Okta IDP.
 - [Eventarc + API Hub integration](labs/eventarc-apihub) - A lab for a workflow-based automation to deploy proxies using API hub and Eventarc
+
 ## Contributing
 
 See the [contributing instructions](./CONTRIBUTING.md) to get started.
