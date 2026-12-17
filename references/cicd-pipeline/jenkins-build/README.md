@@ -201,7 +201,6 @@ docker run -d
   apigee/devrel-jenkins:latest
 ```
 
-
 After the initialization is completed, you can login with the Jenkins web UI
 `http://localhost:8080` using the `admin` user and the password you specified
 before.

@@ -180,14 +180,14 @@ nightly.
 
 ## Shipped skills
 
-| Skill                         | Purpose                                                                                                                                                       |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `skill-finder`                | Consumer-side. Discovers, verifies, and installs signed skills from the customer's API hub. Multi-key trust root; per-deployment provisioning.                |
-| `skill-publisher`             | Author-side. Wraps pack → sign → upload → register into a single skill an agent can invoke on a source skill directory.                                       |
-| `currency-converter`          | Minimal example. A `SKILL.md` plus a `manifest.yaml`. Useful as a copy-and-edit starting point.                                                               |
-| `weather-lookup`              | Minimal example demonstrating a skill with API-key-based external HTTP calls.                                                                                 |
-| `apigee-policy-top10`         | A skill that documents the ten most useful Apigee policy patterns, with a script that enumerates the policies present in your org. See [`docs/policy-skill-catalog.md`](docs/policy-skill-catalog.md). |
-| `examples/apigee-proxy-skill` | A complete, production-shaped skill: 18 MCP tools, 25 Jinja2 policy templates, full manifest.                                                                 |
+| Skill | Purpose |
+| --- | --- |
+| `skill-finder` | Consumer-side. Discovers, verifies, and installs signed skills from the customer's API hub. Multi-key trust root; per-deployment provisioning. |
+| `skill-publisher` | Author-side. Wraps pack → sign → upload → register into a single skill an agent can invoke on a source skill directory. |
+| `currency-converter` | Minimal example. A `SKILL.md` plus a `manifest.yaml`. Useful as a copy-and-edit starting point. |
+| `weather-lookup` | Minimal example demonstrating a skill with API-key-based external HTTP calls. |
+| `apigee-policy-top10` | A skill that documents the ten most useful Apigee policy patterns, with a script that enumerates the policies present in your org. See [`docs/policy-skill-catalog.md`](docs/policy-skill-catalog.md). |
+| `examples/apigee-proxy-skill` | A complete, production-shaped skill: 18 MCP tools, 25 Jinja2 policy templates, full manifest. |
 
 ## Limitations and non-goals
 

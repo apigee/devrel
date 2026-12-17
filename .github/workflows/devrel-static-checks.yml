@@ -21,13 +21,18 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 0 * * *"
+
+permissions: {}
+
 jobs:
   license:
     name: License Headers
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
       - name: Check File License Headers
         uses: ./tools/pipeline-linter
         with:
@@ -36,9 +41,11 @@ jobs:
   structure:
     name: Repo Structure
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
       - name: Check README
         uses: ./tools/pipeline-linter
         with:
@@ -51,41 +58,28 @@ jobs:
   linter:
     name: Lint Codebase
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v5
-      - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
-          node-version: "14"
-      - name: Install Linter dependencies
-        run: npm install
-      - name: Run Mega Linter
-        uses: nvuillam/mega-linter@v4
-        env:
-          DEFAULT_BRANCH: main
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VALIDATE_JAVASCRIPT_STANDARD: false
-          VALIDATE_GHERKIN: false
-          VALIDATE_JSCPD: false
-          SPELL_MISSPELL_DISABLE_ERRORS: true
-          SPELL_CSPELL_DISABLE_ERRORS: true
-          COPYPASTE_JSCPD_DISABLE_ERRORS: true
-          LINTER_RULES_PATH: "."
-          GROOVY_NPM_GROOVY_LINT_FILTER_REGEX_EXCLUDE: "Jenkinsfile"
-          MARKDOWN_MARKDOWN_LINK_CHECK_DISABLE_ERRORS: true
-          PYTHON_MYPY_DISABLE_ERRORS: true
-          PYTHON_BANDIT_FILTER_REGEX_EXCLUDE: "tests"
-          FILTER_REGEX_EXCLUDE: ".*apigee-edge-to-x-migration-tool.*"
+          python-version: "3.13"
+      - name: Run pre-commit
+        uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd  # v3.0.1
 
   commit-messages:
     name: Conventional Commits Lint
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
         with:
           fetch-depth: 0
-      - uses: wagoid/commitlint-github-action@v6
+      - uses: wagoid/commitlint-github-action@b948419dd99f3fd78a6548d48f94e3df7f6bf3ed  # v6.2.1
         with:
           configFile: .github/config/commitlint.config.mjs
           failOnWarnings: false
