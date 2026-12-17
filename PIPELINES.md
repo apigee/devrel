@@ -64,7 +64,7 @@ The pipeline context also has the `gcloud` context of a serviceaccount user
 
 ## Static Checks
 
-Static code checks such as [Mega Linter](https://megalinter.github.io/)
+Static code checks via [pre-commit](https://pre-commit.com/)
  are part of the linter workflow. They do not need to be included in your
  pipeline script. We recommend you allow the DevRel [workflows](.github/workflows)
  to automatically run on your fork as this is simpler than running locally. In case
