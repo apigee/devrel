@@ -124,13 +124,13 @@ Once the OIDC mock API Proxy has been installed on a target organization
  endpoints and method available for each of them:
 
 | Endpoint | Available method + URI |
-|:----|:---|
-|Discovery document|GET /v1/openid-connect/.well-known/openid-configuration|
-| Authorize             | GET /v1/openid-connect/authorize |
-| Token                 | POST /v1/openid-connect/token |
-| Introspection         | POST /v1/openid-connect/introspect |
-| UserInfo              | GET /v1/openid-connect/userinfo |
-| JWKS/Certs            | GET /v1/openid-connect/certs |
+| :--- | :--- |
+| Discovery document | GET /v1/openid-connect/.well-known/openid-configuration |
+| Authorize | GET /v1/openid-connect/authorize |
+| Token | POST /v1/openid-connect/token |
+| Introspection | POST /v1/openid-connect/introspect |
+| UserInfo | GET /v1/openid-connect/userinfo |
+| JWKS/Certs | GET /v1/openid-connect/certs |
 
 #### Endpoint details
 
@@ -140,15 +140,15 @@ list of required parameters for each of them:
 ##### Authorize
 
 | HTTP Method |
-|:----|
+| :--- |
 | GET |
 
 | Base Path |
-|:----|
+| :--- |
 | /v1/openid-connect |
 
 | Endpoint URI |
-|:----|
+| :--- |
 | /authorize |
 
 If you need to change the value of the endpoint URI, please make the
@@ -160,8 +160,8 @@ as shown on the following picture:
 
 List of parameters:
 
-| Name| Type (query/header/form) | Value | Required (yes/no) |
-|:----|:-----:|:----:|:----:|
+| Name | Type (query/header/form) | Value | Required (yes/no) |
+| :---- | :-----: | :----: | :----: |
 | client_id | query | cf. Client App Credentials | yes |
 | state | query | | yes |
 | scope | query | | yes |
@@ -203,27 +203,27 @@ As an example, here is an extract of the HTML body of the consent page:
 ##### Token
 
 | HTTP Method |
-| :----|
-| POST  |
+| :--- |
+| POST |
 
 | Base Path |
-| :----|
+| :---- |
 | /v1/openid-connect |
 
 | Endpoint URI |
-| :----|
-|/token|
+| :--- |
+| /token |
 
 List of parameters:
 
-| Name| Type (query/header/form) | Value | Required (yes/no) |
-|:----|:-----:|:----:|:----:|
+| Name | Type (query/header/form) | Value | Required (yes/no) |
+| :---- | :-----: | :----: | :----: |
 | code | form | | yes |
 | scope | form | | yes |
 | grant_type | form | authorization_code | yes |
 | state | form | | yes |
 | redirect_uri | form | | yes |
-|authorization|header|Basic auth header value of clientId and clientSecret|yes|
+| authorization | header | Basic auth header value of clientId and clientSecret | yes |
 | Content-Type | header | application/x-www-form-urlencoded | yes |
 | Accept | header | application/json | no |
 
@@ -258,23 +258,23 @@ A JSON content with a valid access token and id token:
 HTTP Method
 
 | HTTP Method |
-| :----|
-| POST  |
+| :--- |
+| POST |
 
 | Base Path |
-| :----|
+| :---- |
 | /v1/openid-connect |
 
 | Endpoint URI |
-| :----|
+| :---- |
 | /introspect |
 
 List of parameters:
 
 | Name | Type (query/header/form) | Value | Required (yes/no) |
-|:----|:-----:|:----:|:----:|
-| token | form |  a valid token cf. Access Tokens | yes |
-|authorization|header|Basic auth header value of clientId and clientSecret|yes|
+| :---- | :-----: | :----: | :----: |
+| token | form | a valid token cf. Access Tokens | yes |
+| authorization | header | Basic auth header value of clientId and clientSecret | yes |
 | Content-Type | header | application/x-www-form-urlencoded | yes |
 | Accept | header | application/json | no |
 
@@ -306,21 +306,21 @@ A JSON content with validation response:
 ##### UserInfo
 
 | HTTP Method |
-| :----|
-| GET  |
+| :--- |
+| GET |
 
 | Base Path |
-| :----|
-| /v1/openid-connect|
+| :--- |
+| /v1/openid-connect |
 
 | Endpoint URI |
-| :----|
+| :---- |
 | /userinfo |
 
 List of parameters:
 
 | Name | Type (query/header/form) | Value | Required (yes/no) |
-|:----|:-----:|:----:|:----:|
+| :--- | :---: | :---: | :---: |
 | authorization | header | Bearer Token - cf. Access Tokens | yes |
 
 Example:
@@ -348,15 +348,15 @@ A JSON content with user information:
 ##### JWKS
 
 | HTTP Method |
-| :----|
-| GET  |
+| :--- |
+| GET |
 
 | Base Path |
-| :----|
+| :---- |
 | /v1/openid-connect |
 
 | Endpoint URI |
-| :----|
+| :---- |
 | /certs |
 
 List of parameters:
@@ -399,15 +399,15 @@ as shown on the following picture:
 ##### Discovery Document
 
 | HTTP Method |
-| :----|
+| :---- |
 | GET |
 
 | Base Path |
-| :----|
+| :---- |
 | /v1/openid-connect |
 
 | Endpoint URI |
-| :----|
+| :---- |
 | /.well-known/openid-configuration |
 
 List of parameters:

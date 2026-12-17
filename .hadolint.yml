@@ -15,3 +15,5 @@
 ignored:
   - DL3018  # Pin versions in apk add
   - DL3059  # Multiple consecutive RUN instructions
+  - DL3062  # Pin versions in go install
+  - DL3066  # Non-numeric user-id

@@ -155,14 +155,14 @@ to install anything.
 
 ### Threat model
 
-| Attack                                       | Mitigation                                                                 |
-| -------------------------------------------- | -------------------------------------------------------------------------- |
-| Compromised GCS bucket serves a wrong zip    | `zip_sha256` mismatch is detected before extraction.                       |
-| Modified manifest in API hub                 | Ed25519 signature mismatch is detected.                                    |
-| Replay of an old (vulnerable) skill version  | Consumer is responsible for tracking versions; manifest carries `version`. |
-| Compromised publisher signing key            | Operator rotates by adding a new key to `keys/`, re-publishing all skills, then removing the old key. Multi-key support means no install-time gap. |
-| Malicious skill body (legitimate signature)  | Out of scope; agent runtime sandboxing is the boundary.                    |
-| Compromised skill-finder installer over TLS  | Out of scope for v1 (relies on TLS + apigee org provenance). Operators can pin `--ref <commit-sha>` in the installer invocation to reduce exposure. |
+| Attack | Mitigation |
+| --- | --- |
+| Compromised GCS bucket serves a wrong zip | `zip_sha256` mismatch is detected before extraction. |
+| Modified manifest in API hub | Ed25519 signature mismatch is detected. |
+| Replay of an old (vulnerable) skill version | Consumer is responsible for tracking versions; manifest carries `version`. |
+| Compromised publisher signing key | Operator rotates by adding a new key to `keys/`, re-publishing all skills, then removing the old key. Multi-key support means no install-time gap. |
+| Malicious skill body (legitimate signature) | Out of scope; agent runtime sandboxing is the boundary. |
+| Compromised skill-finder installer over TLS | Out of scope for v1 (relies on TLS + apigee org provenance). Operators can pin `--ref <commit-sha>` in the installer invocation to reduce exposure. |
 
 The reference does **not** introduce a new sandbox. The agent
 runtime that loads the skill (OpenCode, Gemini CLI, Antigravity,
@@ -241,14 +241,14 @@ in the test suite (`tests/test_iam_preflight.py`,
 
 ## Why API hub, not a custom registry
 
-| Concern                  | API hub                                              | Custom registry                                 |
-| ------------------------ | ---------------------------------------------------- | ----------------------------------------------- |
-| Storage + replication    | Built in, regional.                                  | Build it.                                       |
-| Search + ranking         | Built in, keyword overlap.                           | Build it.                                       |
-| Attribute taxonomy       | Built in, typed.                                     | Build it.                                       |
-| IAM                      | GCP IAM, integrated with the rest of your platform. | Build it, or bolt on an external IdP.           |
-| Audit logging            | Cloud Audit Logs.                                    | Build it.                                       |
-| Cost                     | Per-API hub pricing.                                 | VM + DB + load balancer + ops.                  |
+| Concern | API hub | Custom registry |
+| --- | --- | --- |
+| Storage + replication | Built in, regional. | Build it. |
+| Search + ranking | Built in, keyword overlap. | Build it. |
+| Attribute taxonomy | Built in, typed. | Build it. |
+| IAM | GCP IAM, integrated with the rest of your platform. | Build it, or bolt on an external IdP. |
+| Audit logging | Cloud Audit Logs. | Build it. |
+| Cost | Per-API hub pricing. | VM + DB + load balancer + ops. |
 
 The trade-off is that you must accept API hub's data model (APIs and
 their attributes). Skills are not first-class entities — they ride

@@ -10,17 +10,17 @@ the agent can interpret.
 When an agent loads this skill, it learns about the ten Apigee policies
 that the field engineering team most often recommends to customers:
 
-| Policy                       | Typical use                                            |
-| ---------------------------- | ------------------------------------------------------ |
-| `VerifyAPIKey`               | Validate consumer API keys.                            |
-| `OAuthV2` (verify/generate)  | OAuth 2.0 token issuance and validation.               |
-| `Quota`                      | Per-consumer or per-product rate limits.               |
-| `SpikeArrest`                | Smooth traffic spikes; protect backends.               |
-| `ResponseCache`              | Cache backend responses by key.                        |
-| `JSONThreatProtection`       | Reject malicious JSON payloads.                        |
-| `XMLThreatProtection`        | Reject malicious XML payloads.                         |
-| `AssignMessage`              | Mutate request/response messages.                      |
-| `ExtractVariables`           | Pull values from path, header, query, body.            |
+| Policy | Typical use |
+| --- | --- |
+| `VerifyAPIKey` | Validate consumer API keys. |
+| `OAuthV2` (verify/generate) | OAuth 2.0 token issuance and validation. |
+| `Quota` | Per-consumer or per-product rate limits. |
+| `SpikeArrest` | Smooth traffic spikes; protect backends. |
+| `ResponseCache` | Cache backend responses by key. |
+| `JSONThreatProtection` | Reject malicious JSON payloads. |
+| `XMLThreatProtection` | Reject malicious XML payloads. |
+| `AssignMessage` | Mutate request/response messages. |
+| `ExtractVariables` | Pull values from path, header, query, body. |
 | `JavaScript` / `JavaCallout` | Custom logic when out-of-the-box policies are not enough. |
 
 The agent uses the skill's `SKILL.md` to recognize when a user's
