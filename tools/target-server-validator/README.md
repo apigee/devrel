@@ -4,10 +4,11 @@ The objective of this tool to validate targets in Target Servers & Apigee API Pr
 Validation is done by deploying a sample proxy which check if HOST & PORT is open from Apigee.
 
 > **NOTE**: Discovery of Targets in API Proxy & Sharedflows is limited to only parsing URL from `TargetEndpoint` & `ServiceCallout` Policy.
-
+>
 > **NOTE**: Dynamic targets are **NOT** supported, Ex : `https://host.{request.formparam.region}.example.com}`
 
 ## Pre-Requisites
+
 * Python3.x
 * Java
 * Maven >= 3.9.6
@@ -15,18 +16,20 @@ Validation is done by deploying a sample proxy which check if HOST & PORT is ope
 * If you are pushing the data to gcp metrics, you require `roles/monitoring.editor` role.
 
 * Please install the required Python dependencies
-```
+
+```sh
     python3 -m pip install -r requirements.txt
 ```
+
 * Please build the java callout jar by running the below command
 
-```
+```sh
 bash callout/build_java_callout.sh
 ```
 
 * Please fill in `input.properties`
 
-```
+```ini
 [source]
 baseurl=https://x.x.x.x/v1                       # Apigee Base URL. e.g http://management-api.apigee-opdk.corp:8080
 org=xxx-xxxx-xxx-xxxxx                           # Apigee Org ID
@@ -70,43 +73,45 @@ gcs_project_id=xxx-xxxx-xxx-xxxxx                # GCS bucket project id
 
 To get the notification channel id, use the following command
 
-```
+```sh
 gcloud beta monitoring channels list --project=<project_id>
 ```
 
 This command will display all available notification channels within your project. You can select the appropriate one based on your requirements. Locate the notification channel ID under the `name` field in the format `projects/<project_id>/notificationChannels/<notification_channel_id>`, and insert it into the input.properties file.
 
-
 * Sample input CSV with target servers
-> **NOTE:** You need to set `check_csv=true` in the `validation` section of `input.properties`
 
+> **NOTE:** You need to set `check_csv=true` in the `validation` section of `input.properties`
+>
 > **NOTE:** You need to set `file=<CSV Name>` in the `csv` section of `input.properties`
 > If PORT is omitted from the csv, the value of default_port will be used from `input.properties`.
-```
+
+```csv
 HOST,PORT
 httpbin.org
 mocktarget.apigee.net,80
 smtp.gmail.com,465
 ```
 
+* Please run below commands to authenticate,
 
-* Please run below commands to authenticate, 
-
-```
+```sh
 gcloud auth application-default set-quota-project <project_id>
 ```
+
 You can skip the quota-project if you want.
 
 Another way to authenticate is to use the environmnet variables based on the Apigee flavours.
 
-```
+```sh
 export APIGEE_OPDK_ACCESS_TOKEN=$(echo -n "<user>:<password>" | base64) # Access token for Apigee OPDK
 export APIGEE_ACCESS_TOKEN=$(gcloud auth print-access-token)            # Access token for Apigee X/Hybrid
 ```
 
-## Highlevel Working 
+## Highlevel Working
+
 * Export Target Server Details
-* Export Proxy Bundle 
+* Export Proxy Bundle
 * Parse Each Proxy Bundle for Target
 * Run Validate API against each Target (optional)
 * Generate csv/md Report or push data to GCP Monitoring Dashboard
@@ -122,23 +127,28 @@ The script supports the below arguments
 * `--input`                 Path to input properties file
 
 To onboard, run
-```
+
+```sh
 python3 main.py --input path/to/input_file --onboard 
 ```
+
 Make sure you have build the java callout jar before running onboard.
 
 To scan, run
-```
+
+```sh
 python3 main.py --input path/to/input_file --scan
 ```
 
 To monitor, run
-```
+
+```sh
 python3 main.py --input path/to/input_file --monitor
 ```
 
 To offboard, run
-```
+
+```sh
 python3 main.py --input path/to/input_file --offboard
 ```
 
@@ -160,7 +170,8 @@ You can also pass multiple arguments at the same time.
 ]
 ```
 
-The response will look like this - 
+The response will look like this -
+
 ```json
 [
     {
@@ -178,11 +189,13 @@ The response will look like this -
 ```
 
 ## Report
+
 Validation Report: `report.md` OR `report.csv` can be found in the same directory as the script.
 
 Please check a [Sample report](report.md)
 
 ## GCP Monitoring Dashboard
+
 The script can also create a GCP Monitoring Dashboard with an alerting widget like shown below:
 
 ![GCP Monitoring Dashboard](images/dashboard.png)
@@ -191,31 +204,29 @@ This script creates a custom metric with labels as hostname and status. The poss
 
 Then, an alerting policy is created with a threshold of 0.75. Entries below this threshold trigger alerts sent to designated notification channels. Finally, this policy is added as a widget on the GCP dashboard.
 
-# Running the Pipeline
+## Running the Pipeline
 
 To run the pipeline script (`pipeline.sh`), follow these steps:
 
-## Prerequisites
+### Prerequisites
 
 Before running the pipeline script, ensure you have the following prerequisites configured:
 
-- **Environment Variables**: Set up the necessary environment variables required by the script. These variables should include:
-  - `APIGEE_X_ORG`: Your Apigee organization ID.
-  - `APIGEE_X_ENV`: The Apigee environment to deploy to.
-  - `APIGEE_X_HOSTNAME`: The hostname for your Apigee instance.
+* **Environment Variables**: Set up the necessary environment variables required by the script. These variables should include:
+  * `APIGEE_X_ORG`: Your Apigee organization ID.
+  * `APIGEE_X_ENV`: The Apigee environment to deploy to.
+  * `APIGEE_X_HOSTNAME`: The hostname for your Apigee instance.
 
   *NOTE*: This pipeline will create a test notification channel with type email and email_address as `no-reply@google.com`.
 
-- **IAM Roles**: To set up the monitoring dashboard and alerts, make sure that you have `roles/monitoring.editor` role.
+* **IAM Roles**: To set up the monitoring dashboard and alerts, make sure that you have `roles/monitoring.editor` role.
 
-- **Input Properties Template**: This script requires an `input.properties` file for the necessary configuration parameters and will create a corresponding `generated.properties` file by replacing the environment variables with their values. Ensure that the values are set properly in this file before running the script.
-
-## Running the Pipeline
+* **Input Properties Template**: This script requires an `input.properties` file for the necessary configuration parameters and will create a corresponding `generated.properties` file by replacing the environment variables with their values. Ensure that the values are set properly in this file before running the script.
 
 ### Command
 
 To execute the pipeline, use the following command:
 
-```
+```sh
 ./pipeline.sh
 ```

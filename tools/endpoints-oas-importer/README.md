@@ -44,4 +44,3 @@ With a YAML OAS file
 ```sh
 ./import-endpoints.sh --oas ./examples/openapi_test.yaml --base-path /headers --name oas-import-test
 ```
-

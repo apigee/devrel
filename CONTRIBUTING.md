@@ -20,7 +20,7 @@
  the repository and make your contribution - please don't make changes to
  multiple projects in the same Pull Request!
 - Ensure that your project has a [`pipeline.sh`](./PIPELINES.md) in the root of
- your project - see [here](./PIPELINES.md) for more
+ your project - see [PIPELINES.md](./PIPELINES.md) for more
 - Put the [Apache 2.0](https://opensource.google/docs/releasing/preparing/#Apache-header)
  license header in your source files (you might [automate](https://github.com/google/addlicense)
  this!)

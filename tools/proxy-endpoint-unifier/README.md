@@ -5,16 +5,21 @@ The objective of this tool is to take a proxy bundle and intelligently convert i
 grouped conditional flows, in order to stay within the Proxy Endpoint limit.
 
 ## Disclaimer
+
 This is not an officially supported Google product.
 
 ## Prerequisites
+
 * `python3`
 * Please install the required Python dependencies
-```
+
+```sh
     python3 -m pip install -r requirements.txt
 ```
+
 * Please fill in `input.properties`
-```
+
+```ini
     [common]
     input_apis=apis                                     # Folder Containing exported & unzipped Proxy Bundles
     processed_apis=transformed                          # Folder to export transformed Proxies to 
@@ -29,7 +34,7 @@ This is not an officially supported Google product.
 
 Folder Structure of `input_apis`
 
-```
+```text
 apis/
 ├── <exaple_api_1>
 │   └── apiproxy
@@ -63,16 +68,18 @@ apis/
 
 * If enabling validation, please run the following command to authenticate against Apigee APIs:
 
-```
+```sh
     export APIGEE_ACCESS_TOKEN=$(gcloud auth print-access-token)
 ```
 
-
 ## Usage
+
 Run the script as below
-```
+
+```sh
 python3 main.py
 ```
 
 ## Limitations
+
 * This tool does not currently handle the resources within API proxies.
