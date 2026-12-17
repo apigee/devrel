@@ -24,6 +24,7 @@ discovery document of your IdP solution.
 connect to the IdP
 
 ## Anti-forgery State Token
+
 In order to protect against [Cross-Site Request Forgery (CSRF)](https://www.rfc-editor.org/rfc/rfc6749#section-10.12) attacks, it is _strongly recommended_ that API consumers include the `state` parameter in requests to the /authorize endpoint.
 
 As stated in the [OAuth 2 specification](https://www.rfc-editor.org/rfc/rfc6749#section-4.1.1), the `state` parameter is "_An opaque value used by the client to maintain state between the request and callback.  The authorization server includes this value when redirecting the user-agent back to the client._".

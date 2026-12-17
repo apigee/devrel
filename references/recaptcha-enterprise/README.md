@@ -81,18 +81,18 @@ score and token validity:
 
 | Recaptcha-Token | Risk Score | is Token Valid? |
 | - | - | - |
-| X-RECAPTCHA-TOKEN-0     | 0    | yes |
-| X-RECAPTCHA-TOKEN-0.1   | 0.1  | yes |
-| X-RECAPTCHA-TOKEN-0.2   | 0.2  | yes |
-| X-RECAPTCHA-TOKEN-0.3   | 0.3  | yes |
-| X-RECAPTCHA-TOKEN-0.4   | 0.4  | yes |
-| X-RECAPTCHA-TOKEN-0.5   | 0.5  | yes |
-| X-RECAPTCHA-TOKEN-0.6   | 0.6  | yes |
-| X-RECAPTCHA-TOKEN-0.7   | 0.7  | yes |
-| X-RECAPTCHA-TOKEN-0.8   | 0.8  | yes |
-| X-RECAPTCHA-TOKEN-0.9   | 0.9  | yes |
-| X-RECAPTCHA-TOKEN-1     | 1    | yes |
-| Any other value         | NA   | no  |
+| X-RECAPTCHA-TOKEN-0 | 0 | yes |
+| X-RECAPTCHA-TOKEN-0.1 | 0.1 | yes |
+| X-RECAPTCHA-TOKEN-0.2 | 0.2 | yes |
+| X-RECAPTCHA-TOKEN-0.3 | 0.3 | yes |
+| X-RECAPTCHA-TOKEN-0.4 | 0.4 | yes |
+| X-RECAPTCHA-TOKEN-0.5 | 0.5 | yes |
+| X-RECAPTCHA-TOKEN-0.6 | 0.6 | yes |
+| X-RECAPTCHA-TOKEN-0.7 | 0.7 | yes |
+| X-RECAPTCHA-TOKEN-0.8 | 0.8 | yes |
+| X-RECAPTCHA-TOKEN-0.9 | 0.9 | yes |
+| X-RECAPTCHA-TOKEN-1 | 1 | yes |
+| Any other value | NA | no |
 
 **Functional tests are executed only when this deployment option is
 selected**.

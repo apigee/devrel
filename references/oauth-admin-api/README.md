@@ -23,7 +23,6 @@ available to Applications that should be treated similar to the access
 credentials that control access to the corresponding Management APIs in
 Apigee Edge.
 
-
 You can do this using your regular automation process or follow the script
 below for a demo:
 
@@ -131,7 +130,6 @@ for the app have been invalidated.
 curl -H "Authorization: Bearer $OAUTH_ADMIN_TOKEN" \
   -X POST "https://$APIGEE_X_HOSTNAME/oauth-admin/v1/oauth2/revoke?app=$APP_ID" -v
 ```
-
 
 ### Scenario B: Invalidate a token based on Enduser ID
 

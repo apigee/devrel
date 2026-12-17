@@ -14,15 +14,16 @@ This extension enables the exposure of deployed sample application (httpbin) ext
 * bash 5.1.8
 * envsubst 0.21
 
-### Pre-requisities:
+### Pre-requisities
 
 1. Deployment of [quickstart setup](https://github.com/apigee/devrel/tree/main/tools/apigee-envoy-quickstart#envoy-with-apigee-adapter-as-containers-within-kubernetes-platform) of apigee-envoy adapter within Istio enabled Kubernetes platform.
 
 1. Ensure Kubernetes cluster is running with istio-ingressgateway and supports external load balancers.(Execute [step 4 and 5](#set-the-namespace-hosting-istio-ingressgateway) below to setup ingressgateway, if missing within the cluster)
 
-### Installation:
+### Installation
 
 1. **Set environment variables.**
+
     ```bash
     export USE_GKE_GCLOUD_AUTH_PLUGIN=True
     export GKE_PROJECT_ID=<gcp-project-id-hosting-the-cluster>
@@ -32,6 +33,7 @@ This extension enables the exposure of deployed sample application (httpbin) ext
     ```
 
 1. **Set up local authentication to your project.**
+
     ```bash
     gcloud config set project $GKE_PROJECT_ID
     gcloud auth application-default login --no-launch-browser
@@ -40,6 +42,7 @@ This extension enables the exposure of deployed sample application (httpbin) ext
     ```
 
 1. **Set up login profile for your cluster.**
+
     ```bash
     gcloud container clusters get-credentials "$CLUSTER_NAME" \
      --zone "$CLUSTER_LOCATION" \
@@ -47,11 +50,13 @@ This extension enables the exposure of deployed sample application (httpbin) ext
     ```
 
 1. ### Set the namespace hosting istio-ingressgateway
+
     ```bash
     export ISTIO_GATEWAY_NS=<namespace-hosting-ingressgateway>
     ```
 
 1. ### Execute the below if istio-ingressgateway is missing in the istio enabled cluster
+
     ```bash
     git clone https://github.com/GoogleCloudPlatform/anthos-service-mesh-packages.git \
     /tmp/asm
@@ -69,6 +74,7 @@ This extension enables the exposure of deployed sample application (httpbin) ext
     ```
 
 1. **Overwrite the service details that has to be exposed outside the mesh, if different from the service (httpbin application) deployed in the [starter kit](https://github.com/apigee/devrel/tree/main/tools/apigee-envoy-quickstart#envoy-with-apigee-adapter-as-containers-within-kubernetes-platform)**
+
     ```bash
     export TARGET_HOST="mocktarget.apigee.net"
     export TARGET_SERVICE_NAME="mocktarget"
@@ -76,6 +82,7 @@ This extension enables the exposure of deployed sample application (httpbin) ext
     ```
 
 1. **Fetch the Loadbalancer details exposing the ingress gatway**
+
     ```bash
     export INGRESS_HOST=$(kubectl -n $ISTIO_GATEWAY_NS get service istio-ingressgateway -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
     export INGRESS_PORT=$(kubectl -n $ISTIO_GATEWAY_NS get service istio-ingressgateway -o jsonpath='{.spec.ports[?(@.name=="http2")].port}')
@@ -84,6 +91,7 @@ This extension enables the exposure of deployed sample application (httpbin) ext
     ```
 
 1. **Setup Gateway component**
+
     ```bash
    cat <<EOF | kubectl apply -n $ISTIO_GATEWAY_NS -f -
    apiVersion: networking.istio.io/v1alpha3
@@ -104,6 +112,7 @@ This extension enables the exposure of deployed sample application (httpbin) ext
     ```
 
 1. **Configure routes for traffic entering via the Gateway:**
+
     ```bash
    cat <<EOF | kubectl apply -n $ISTIO_GATEWAY_NS -f -
    apiVersion: networking.istio.io/v1alpha3
@@ -134,6 +143,7 @@ This extension enables the exposure of deployed sample application (httpbin) ext
     ```
 
 1. **Extract the consumer key from the developer app, this is created on Apigee platform during the [quickstart setup](https://github.com/apigee/devrel/tree/main/tools/apigee-envoy-quickstart#envoy-with-apigee-adapter-as-containers-within-kubernetes-platform) :**
+
     ```bash
     CONSUMER_KEY=$(curl -H "Authorization: Bearer ${TOKEN}"  \
     -H "Content-Type:application/json" \
@@ -143,6 +153,7 @@ This extension enables the exposure of deployed sample application (httpbin) ext
     ```
 
 1. **Testing protected service via external IP...**
+
     ```bash
     curl -i http://"$INGRESS_HOST"/httpbin/echo -H "x-api-key: $CONSUMER_KEY"
     ```

@@ -79,7 +79,7 @@ non-zero exit code and this skill surfaces it verbatim and stops.
 ## Inputs
 
 | Variable | Source | Required | Notes |
-|:---------|:-------|:---------|:------|
+| :--------- | :------- | :--------- | :------ |
 | `SKILL_SRC` | User / agent | yes | Path to a `skills/<name>/` source directory containing `manifest.yaml` and (at minimum) `SKILL.md`. |
 | `SKILL_OUT` | Operator | no | Output path for the packed zip. Defaults to `/tmp/${name}-${version}.skill` derived from the manifest. |
 | `GCS_BUCKET` | Operator (`${GCS_BUCKET}`) | yes | GCS bucket name (no `gs://` prefix). Must match the bucket portion of the manifest's `gs_uri`. |
@@ -96,7 +96,7 @@ runtimes. Pick the invocation path that matches your runtime; the
 behaviour and stdout contract are identical.
 
 | Runtime | How you invoke the publish script |
-|:--------|:----------------------------------|
+| :-------- | :---------------------------------- |
 | **OpenCode** | Use the `!`bash`` injection blocks below. OpenCode auto-executes them on SKILL.md load. |
 | **Gemini CLI** | Use your bash tool. Run the matching `Command` block, substituting `${SKILL_DIR}` with the install path (`~/.gemini/skills/skill-publisher` for global; `<project>/.agents/skills/skill-publisher` for workspace) and the operator-controlled env vars from the table above. |
 | **Antigravity** | Same as Gemini CLI but `${SKILL_DIR}` is `~/.gemini/antigravity/skills/skill-publisher` for global installs. |
@@ -214,7 +214,7 @@ step**. The mapping below is the union of the four underlying
 scripts' exit codes (see each script's docstring for detail):
 
 | Exit code | Meaning | Where it comes from |
-|:----------|:--------|:--------------------|
+| :---------- | :-------- | :-------------------- |
 | `0` | All four steps succeeded. | n/a |
 | `1` | User error: bad CLI args, missing file, invalid YAML, ADC unavailable, or empty required env var. | any step |
 | `2` | System error: filesystem write failure, GCS network error, GCS 404 (bucket not found), or API hub network error. | pack / upload / register |
@@ -278,7 +278,7 @@ file an issue if needed).
 ## Common rationalizations
 
 | Rationalization | Why it fails here |
-|:----------------|:------------------|
+| :---------------- | :------------------ |
 | "I'll skip the pack step — the zip already exists on disk." | `sign_skill.py` writes `zip_sha256` from a fresh sha256 of the zip bytes. If the zip on disk is stale (e.g. a SKILL.md edit hasn't been re-packed), the manifest commits to a hash that does not match the bytes `skill-finder` will fetch from GCS, and every install fails signature verification. Always run pack-then-sign in one sequence. |
 | "I'll re-sign without re-packing — only the manifest changed." | Same trap. If the manifest text changed but the zip bytes also changed (because `pack_skill` would have noticed a source-tree edit), `zip_sha256` is wrong. The pipeline is a unit; do not split it. |
 | "I'll upload before signing — saves a round trip." | If signing fails (bad key, invalid manifest), the GCS object now points at a zip whose manifest is unsigned. Any client that fetches it gets a manifest that fails schema validation. Sign first, upload second, register third — this order is enforced by `publish.sh`. |
@@ -291,7 +291,7 @@ file an issue if needed).
 
 ## Layout
 
-```
+```text
 skills/skill-publisher/
   SKILL.md                # this file
   manifest.yaml           # unsigned template; sign-step rewrites

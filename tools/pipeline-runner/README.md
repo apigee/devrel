@@ -25,7 +25,3 @@ You can then run the pipeline runner as a cloud build job like follows:
 ```sh
 gcloud builds submit ../.. --substitutions=_CLEAN_ORG=false,_CI_PROJECT=references/my-reference,..
 ```
-
-
-
-

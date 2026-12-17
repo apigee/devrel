@@ -142,9 +142,9 @@ the `CERTIFICATES` environment variable:
 When working with custom networks, the first step we do is to plan a layout of your your network with regards to CIDR allocations. It is important because as a rule, allocated CIDR ranges should not overlap between VPCs and Kubernetes clusters. In our case, there are three decisions to make:
 
 | Custom Network | exco-vpc |
-|---|---|
+| --- | --- |
 | Network CIDR | 10.0.0.0/14 For routes and firewall rules, etc |
-|Subnet | exco-vpc-dev-subnet |
+| Subnet | exco-vpc-dev-subnet |
 | Subnet Primary Range | CIDR: 10.0.0.0/16 CIDR IP Range: 10.0.0.0 - 10.0.255.255, 65,536 IP addresses |
 | Apigee X Peering Range | /22 -- a default peering range for [Apigee X Trial installation](https://cloud.google.com/apigee/docs/api-platform/get-started/install-cli-eval) |
 
