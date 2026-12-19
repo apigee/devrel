@@ -116,6 +116,9 @@ Apigee products.
 - [Apigee Edge to X Migration Accelerator](/tools/apigee-edge-to-x-migration-tool) - A tool built on node.js to accelerate Apigee Edge to X migration.
 - [Apigee Config Diff Tool](tools/apigee-config-diff) -
   A tool to find and deploy only the changes in Apigee configurations.
+- [OpenAPI 3.1 Validation Scanner](tools/oas31-scanner) -
+  A tool to scan an Apigee organization's API proxies and shared flows for
+  OpenAPI 3.1+ validation findings without modifying revisions.
   
 ## Labs
 
