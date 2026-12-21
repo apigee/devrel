@@ -1,6 +1,8 @@
+<!-- markdownlint-disable MD033 -->
 <p align="center">
   <img src="logo.svg" alt="Apigee Config Diff Generator Logo" width="500">
 </p>
+<!-- markdownlint-enable MD033 -->
 
 # Apigee Config Diff Tool
 
@@ -11,6 +13,7 @@ This tool finds differences in Apigee Configuration files (KVMs, Target Servers,
 ## Why use this?
 
 Standard Apigee configuration deployments often re-deploy the entire configuration set, which can be slow and risky for large organizations. This tool allows for **incremental deployments**:
+
 - **Speed:** Only process files and resources that actually changed.
 - **Safety:** Reduce the risk of accidental overwrites of stable configurations.
 - **CI/CD Friendly:** Designed to run in pipelines (Jenkins, GitHub Actions, GitLab, etc.).
@@ -30,24 +33,31 @@ Standard Apigee configuration deployments often re-deploy the entire configurati
 ## Quick Start
 
 ### 1. Requirements
+
 - Python 3.10+
 - Maven (`mvn`) installed and in your PATH.
 - (Optional) `tree` command for better dry-run visualization.
 
 ### 2. Installation
+
 Install directly from GitHub:
+
 ```bash
 pip install git+https://github.com/apigee/devrel.git#subdirectory=tools/apigee-config-diff
 ```
 
 ### 3. Basic Usage (Dry Run)
+
 By default, the tool compares `HEAD~1` with `HEAD` in the `resources/` directory.
+
 ```bash
 apigee-config-diff
 ```
 
 ### 4. Deploy Changes
+
 Add the `--confirm` flag to actually execute the Maven commands.
+
 ```bash
 apigee-config-diff --confirm
 ```
@@ -67,9 +77,11 @@ apigee-config-diff --confirm
 | `--sa-path` | `None` | Optional: Path to the service account key file. |
 
 ### Authentication
+
 The tool passes authentication flags directly to the Maven command. You can provide them in three ways:
 
 1. **Command Line (Recommended):**
+
    ```bash
    apigee-config-diff --confirm --bearer "$(gcloud auth print-access-token)"
    # OR
@@ -78,6 +90,7 @@ The tool passes authentication flags directly to the Maven command. You can prov
 
 2. **Environment Variables:**
    If your `pom.xml` is configured to use environment variables (e.g., `${env.bearer}`), simply export them before running the script:
+
    ```bash
    export bearer=$(gcloud auth print-access-token)
    apigee-config-diff --confirm
@@ -89,6 +102,7 @@ The tool passes authentication flags directly to the Maven command. You can prov
 ---
 
 ## Expected Folder Structure
+
 The tool expects the standard [Maven config structure](https://github.com/apigee/apigee-config-maven-plugin?tab=readme-ov-file#multi-file-config) inside your `--folder` (default `resources/`):
 
 ```text
@@ -109,7 +123,9 @@ The tool expects the standard [Maven config structure](https://github.com/apigee
 ---
 
 ## Contributing
+
 Run tests with:
+
 ```bash
 pytest
 ```

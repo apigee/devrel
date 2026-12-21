@@ -54,12 +54,12 @@ This skill has **two modes**. Choose the one that fits the user's
 intent:
 
 | User intent | Use this mode | Script |
-|:------------|:--------------|:-------|
+| :--- | :--- | :--- |
 | "What skills are available?" / "Show me the catalog" / "Browse skills" / "What can the agent do via API hub?" | **List** (browse, no install) | `list_skills.py` |
 | "Find a skill that does X" / "Install a skill for Y" / "Look that up in API hub" (where there is one stated need) | **Install** (search + verify + install) | `find_install.py` |
 
 If the user is browsing or exploring, use **List** first; the user
-can then ask "install <name>" and you switch to Install with that
+can then ask `"install <name>"` and you switch to Install with that
 name as the query.
 
 ## Runtime dispatch
@@ -68,7 +68,7 @@ Both modes ship as one behavioural contract that runs on two
 runtimes. Pick the invocation path that matches the runtime:
 
 | Runtime | How you invoke the scripts |
-|:--------|:---------------------------|
+| :-------- | :--------------------------- |
 | **OpenCode** | Use the `!`bash`` injection blocks below. OpenCode auto-executes them on SKILL.md load. |
 | **Gemini CLI** | Use your bash tool. Run the exact command from the matching `Command` block — substitute `${SKILL_DIR}` with the install path (`~/.gemini/skills/skill-finder` for global installs; `<project>/.agents/skills/skill-finder` for workspace installs), substitute `${ARGUMENTS}` with the user's verbatim query, and `${APIHUB_PROJECT}` / `${APIHUB_LOCATION}` with the values from the shell environment. |
 | **Antigravity** | Same as Gemini CLI but `${SKILL_DIR}` is `~/.gemini/antigravity/skills/skill-finder` for global installs (or `<project>/.agents/skills/skill-finder` for workspace installs). |
@@ -94,7 +94,7 @@ Use this when the user has a stated need they want fulfilled now.
     are present, REFUSE to invoke and ask the user to rephrase
     the query without special characters.
 
-2. Invoke the bundled discovery script using the runtime path
+1. Invoke the bundled discovery script using the runtime path
    from the table above. The exact command is:
 
    **Command** (OpenCode auto-runs this; on Antigravity / Gemini
@@ -105,21 +105,21 @@ Use this when the user has a stated need they want fulfilled now.
         --project "${APIHUB_PROJECT}" \
         --location "${APIHUB_LOCATION}"`
 
-3. The script prints structured progress; reproduce every printed
+2. The script prints structured progress; reproduce every printed
    line verbatim to the user — DO NOT summarize. The lines are a
    stable contract. On Antigravity / Gemini CLI, this means: after
    your bash tool returns, surface its full stdout verbatim in
    your reply. Do not edit, reorder, or collapse the
    `[skill-finder]` lines.
 
-4. On success, the script's final line is the runtime-aware
+3. On success, the script's final line is the runtime-aware
    trailer. On OpenCode, it tells the user to type
    `/reload-skills`. On Antigravity / Gemini CLI, it tells the
    user to re-ask their question. Surface that line verbatim and
    STOP. Do not invoke the newly-installed skill yourself; let
    the user re-ask.
 
-5. On any FAILED line, STOP. Surface the failure to the user with
+4. On any FAILED line, STOP. Surface the failure to the user with
    the verbatim error message. Do NOT attempt installation again
    on the same invocation.
 

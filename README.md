@@ -36,8 +36,6 @@ further to fit a particular use case.
 - [CI/CD Pipeline for Shared Flows](references/cicd-sharedflow-pipeline) -
   Reference implementation for a CI/CD Pipeline for Sharedflows using the Apigee
   Deploy Maven Plugin
-- [Cloud Logging Shared Flow](references/cloud-logging-shared-flow) -
-  Reference implementation for a shared flow to log to Google Cloud Logging
 - [Cloud Run](references/cloud-run) -
   Reference implementation for using Apigee to expose a Cloud Run Service
 - [Data API](references/data-api) - A reference implementation for using
@@ -132,6 +130,7 @@ technical or non-technical topic.
 - [Identity facade with Okta](labs/idp-okta-integration) [(web)](https://apigee.github.io/devrel/labs/idp-okta-integration)
   A 300 level lab that shows how to configure the Apigee Identity Facade with Okta IDP.
 - [Eventarc + API Hub integration](labs/eventarc-apihub) - A lab for a workflow-based automation to deploy proxies using API hub and Eventarc
+
 ## Contributing
 
 See the [contributing instructions](./CONTRIBUTING.md) to get started.

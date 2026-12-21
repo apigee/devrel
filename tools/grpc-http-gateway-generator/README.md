@@ -31,7 +31,7 @@ Optionally you can also specify the desired output directory with the `--output`
 
 ## Run the Gateway
 
-You can run the gateway locally with the following commands and point to a gRPC server endpoint that runs on localhost port 9090: 
+You can run the gateway locally with the following commands and point to a gRPC server endpoint that runs on localhost port 9090:
 
 ```sh
 (cd generated/gateway && go run main.go --grpc-server-endpoint localhost:9090)

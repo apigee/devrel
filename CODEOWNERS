@@ -7,7 +7,6 @@
 /labs/eventarc-apihub                   @mat-613
 /references/cicd-pipeline               @danistrebel
 /references/cicd-sharedflow-pipeline    @ssvaidyanathan
-/references/cloud-logging-shared-flow   @danistrebel
 /references/cloud-runner                @danistrebel
 /references/common-shared-flows         @seymen @danistrebel @omidtahouri
 /references/data-api                    @danistrebel

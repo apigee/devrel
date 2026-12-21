@@ -10,7 +10,7 @@ For more background on southbound connectivity patterns (including mTLS), please
 
 ## Content
 
-* Apigee Maven Config Plugin [link](https://github.com/apigee/apigee-config-maven-plugin)
+* [Apigee Maven Config Plugin](https://github.com/apigee/apigee-config-maven-plugin)
  to deploy:
   * 2 Target Servers
     * `badSSLWithoutClientCert` to show a missing client certificate

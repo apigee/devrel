@@ -5,7 +5,7 @@
 An API reference to accelerate implementation of Dutch Healthcare API standards.
 
 This API Proxy sits in front of our FHIR Target. You can change the Target URL
-[here](./healthcare-v1/apiproxy/targets/default.xml).
+in [`targets/default.xml`](./healthcare-v1/apiproxy/targets/default.xml).
 
 ## Features
 
@@ -21,10 +21,10 @@ By default, this API proxy uses [Shared Flows](../common-shared-flows) for:
 ### Mediation
 
 You may wish to use Apigee to act as a facade in front of multiple systems. In
-order to route specific requests to different systems, see [here](./healthcare-v1/apiproxy/proxies/default.xml)
+order to route specific requests to different systems, see [`proxies/default.xml`](./healthcare-v1/apiproxy/proxies/default.xml)
 
 Additionally, you may wish to enrich a response with additional information from
-another system using a ServiceCallout or JavaScript. See [here](./healthcare-v1/apiproxy/resources/jsc/EnrichAllergyResponse.js)
+another system using a ServiceCallout or JavaScript. See [`EnrichAllergyResponse.js`](./healthcare-v1/apiproxy/resources/jsc/EnrichAllergyResponse.js)
 for an example.
 
 ## Dependencies

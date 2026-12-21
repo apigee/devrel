@@ -209,10 +209,10 @@ You are responsible to ensure you have the following plugins enabled:
 The Jenkinsfile provided in this repo expects a credential object to exist for Apigee Edge deployments:
 
 APIGEE_CREDS = credentials('apigee')
+
 - [Jenkins Credentials](https://www.jenkins.io/doc/book/using/using-credentials/#adding-new-global-credentials)
 
 The Jenkinsfile provided in this repo also expects several environment variables. The required environment variables must be configured under Global properties in System Configuration -> Configure System or provided as [parameters](https://wiki.jenkins.io/display/JENKINS/Parameterized+Build) when the pipeline runs.
-
 
 ### CI/CD Configuration Instructions
 

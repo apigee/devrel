@@ -12,8 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-MD013:
-  code_blocks: false
+# Justified exceptions:
+# - MD013: Line length is disabled so prose, long URLs, tables, and commands
+#   can be soft-wrapped without noisy diffs.
+# - MD024: Allow duplicate subheadings (e.g. "Task", "Steps") under different
+#   parent sections while still preventing duplicate sibling headings.
+# - MD041: Codelabs (labs/*) start with `id:` metadata, PR templates start with
+#   `##`, and some READMEs lead with a centered logo image.
+MD013: false
 MD024:
   siblings_only: true
 MD041: false
