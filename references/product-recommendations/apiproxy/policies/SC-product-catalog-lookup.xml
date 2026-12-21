@@ -18,7 +18,18 @@
             <Verb>POST</Verb>
             <Payload contentType="application/json">
             {
-                "sql": "select productid,name,description,price,image{selectCaseStr} from products where productid in ({productIdList}) order by sortid asc" ,
+                "sql": "SELECT p.productid, p.name, p.description, p.price, p.image FROM products AS p INNER JOIN UNNEST(@productIds) AS pid WITH OFFSET AS sortid ON p.productid = pid ORDER BY sortid ASC",
+                "params": {
+                    "productIds": {productIdParams}
+                },
+                "paramTypes": {
+                    "productIds": {
+                        "code": "ARRAY",
+                        "arrayElementType": {
+                            "code": "STRING"
+                        }
+                    }
+                },
                 "queryMode": "NORMAL"
             }
             </Payload>

@@ -20,13 +20,14 @@ var productResponse = context.getVariable("productResponse");
 var dataSet = JSON.parse(productResponse.content);
 
 // create the JSON products response
-for(var i=0; i < dataSet.rows.length; i++) {
+var rows = dataSet.rows || [];
+for(var i=0; i < rows.length; i++) {
 	products.push({
-	        "productid": dataSet.rows[i][0],
-            "name": dataSet.rows[i][1],
-            "description": dataSet.rows[i][2],
-            "price": "" + dataSet.rows[i][3],
-            "image": dataSet.rows[i][4]
+	        "productid": rows[i][0],
+            "name": rows[i][1],
+            "description": rows[i][2],
+            "price": "" + rows[i][3],
+            "image": rows[i][4]
 	});		
 }	
 

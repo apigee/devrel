@@ -90,15 +90,25 @@ Create the "datareader" service account that is used during proxy deployment.
 gcloud iam service-accounts create datareader --project="$PROJECT_ID" --display-name="Data reader in Apigee proxy for BQ and Spanner Demo"
 gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$SA" --role="roles/spanner.databaseUser" --quiet
 gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$SA" --role="roles/spanner.databaseReader" --quiet
-gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$SA" --role="roles/bigquery.dataViewer" --quiet
 gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:$SA" --role="roles/bigquery.user" --quiet
 ```
+
+Dataset-level BigQuery read access (`roles/bigquery.dataViewer`) is granted to the `bqml` dataset in the next section after the dataset is created.
 
 ## Setup BigQuery Recommendations Dataset
 BigQuery contains an example dataset and table that shows a subset of results from a BigQuery Machine Learning training computation.
 
 Run the [setup_bigquery.sh](setup_bigquery.sh) shell script to create the Dataset and table.
-It outputs the entries from the table which contains multiple `userId`s.\
+Then grant `roles/bigquery.dataViewer` scoped specifically to the `bqml` dataset:
+
+```lang-shell
+bq add-iam-policy-binding \
+    --member="serviceAccount:$SA" \
+    --role="roles/bigquery.dataViewer" \
+    "$PROJECT_ID:bqml"
+```
+
+The setup script outputs the entries from the table which contains multiple `userId`s.\
 Output:
 ```lang-shell
 +-----------------------+----------------+---------------------------------------+

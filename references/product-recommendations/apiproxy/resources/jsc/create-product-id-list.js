@@ -13,37 +13,32 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-/*
-Creates SQL query
-    SELECT productid,name,description,price,image, 
-    // start selectCaseStr
-    CASE productid 
-    	WHEN 'GGOEGAAX0568' then 0 
-    	WHEN 'GGOEGFKQ020399' then 1 
-    	WHEN 'GGOEGAAX0690' then 2 
-    	WHEN 'GGOEGDHB072199' then 3 
-    	WHEN 'GGOEGHPB003410' then 4 
-    	ELSE -1 end 
-    AS sortid 
-    // end selectCaseStr
-    FROM products 
-    WHERE productid in ('GGOEGAAX0568','GGOEGFKQ020399','GGOEGAAX0690','GGOEGDHB072199','GGOEGHPB003410') 
-    ORDER BY sortid asc
-*/
-/* Convert JSON array to single quoted string of values for SQL query later
-    productIdArray: ["GGOEGAAX0037","GGOEYDHJ056099","GGOEGAAX0351","GGOEGDWC020199","GGOEGAAX0318"]
-    productIdList: "GGOEGAAX0037,GGOEYDHJ056099,GGOEGAAX0351,GGOEGDWC020199,GGOEGAAX0318"
-    result: "'GGOEGAAX0037','GGOEYDHJ056099','GGOEGAAX0351','GGOEGDWC020199','GGOEGAAX0318'"
-*/
-var productIdArray = JSON.parse(context.getVariable("productIdList"));
-var productIdList = productIdArray.join(",");
-var result = '\'' + productIdList.split(',').join('\',\'') + '\'';
-context.setVariable("productIdList",result);
 
-var selectCaseStr = ", case productid ";
-for (var i=0;i<productIdArray.length;i++)
-{
- selectCaseStr += " when '" + productIdArray[i] + "' then " + i;
+/*
+ * Validates product IDs returned from BigQuery against an allowlist pattern
+ * and serializes them as a JSON array for use as a Cloud Spanner ARRAY<STRING>
+ * query parameter (@productIds).
+ */
+var PRODUCT_ID_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
+
+var rawProductIdList = context.getVariable("productIdList");
+var productIdArray = rawProductIdList ? JSON.parse(rawProductIdList) : [];
+
+if (!Array.isArray(productIdArray)) {
+    throw new Error("Expected productIdList to be a JSON array");
 }
-selectCaseStr += " else -1 end as sortid";
-context.setVariable("selectCaseStr",selectCaseStr);
+
+var validatedProductIds = [];
+var seen = {};
+for (var i = 0; i < productIdArray.length; i++) {
+    var productId = productIdArray[i];
+    if (typeof productId !== "string" || !PRODUCT_ID_PATTERN.test(productId)) {
+        throw new Error("Invalid productid value at index " + i);
+    }
+    if (!Object.prototype.hasOwnProperty.call(seen, productId)) {
+        seen[productId] = true;
+        validatedProductIds.push(productId);
+    }
+}
+
+context.setVariable("productIdParams", JSON.stringify(validatedProductIds));

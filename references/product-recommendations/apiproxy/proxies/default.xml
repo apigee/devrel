@@ -12,6 +12,14 @@
  limitations under the License.
 -->
 <ProxyEndpoint name="default">
+    <FaultRules>
+        <FaultRule name="invalid-userid">
+            <Condition>(fault.name = "ThreatDetected")</Condition>
+            <Step>
+                <Name>AM-invalid-userid</Name>
+            </Step>
+        </FaultRule>
+    </FaultRules>
     <PreFlow name="PreFlow">
         <Request>
             <Step>
@@ -20,6 +28,10 @@
             <Step>
                 <Condition>proxy.pathsuffix != "/openapi"</Condition>
                 <Name>VA-header</Name>
+            </Step>
+            <Step>
+                <Condition>(proxy.pathsuffix != "/openapi") and (request.header.x-userid != null)</Condition>
+                <Name>RE-validate-userid</Name>
             </Step>
             <Step>
                 <Condition>proxy.pathsuffix != "/openapi"</Condition>
