@@ -6,7 +6,7 @@
     "test": "npm i && npx cucumber-js test"
   },
   "dependencies": {
-    "@cucumber/cucumber": "^12.6.0",
+    "@cucumber/cucumber": "^13.3.0",
     "apickli": "^3.0.1"
   }
 }
