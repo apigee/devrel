@@ -68,7 +68,12 @@ def normalize_host(host):
     if cleaned.startswith("https://"):
         cleaned = cleaned.replace("https://", "", 1)
     cleaned = cleaned.rstrip("/")
-    if not cleaned or "://" in cleaned or "/" in cleaned:
+    if (
+        not cleaned
+        or "://" in cleaned
+        or any(ch in cleaned for ch in ("/", "@", "?", "#"))
+        or any(ch.isspace() for ch in cleaned)
+    ):
         raise ValueError(f"Invalid Apigee API host: {host!r}")
     return cleaned
 
@@ -246,7 +251,7 @@ def scan_revision(kind, item, rev, rev_context, config):
             f"ERROR {kind}/{name} rev {rev}: metadata fetch failed "
             f"(HTTP {mstatus})"
         )
-        return 0, 0
+        return 0, 1
     meta = json.loads(mbody) if mbody else {}
     if not revision_has_oas(meta):
         return 0, 0
@@ -256,7 +261,7 @@ def scan_revision(kind, item, rev, rev_context, config):
         print(
             f"ERROR {kind}/{name} rev {rev}: download failed (HTTP {status})"
         )
-        return 0, 0
+        return 0, 1
 
     if not find_oas31_files(zip_bytes):
         return 0, 0
