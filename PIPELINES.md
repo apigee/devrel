@@ -34,6 +34,8 @@ The `pipeline.sh` script:
   - (Required for Docker-in-Docker pipelines) mount the docker socket
   - Specify a reference e.g. `references/js-callout` or omit to run everything
 
+  Local `docker run` invocations never trigger full-org cleanup (`sackmesser clean all`), default to serial execution (`PIPELINE_CONCURRENCY=1`), and write per-line timestamped logs for each project to `.pipeline-logs/` (with `pipeline-result.json` and `pipeline-result.txt` written at completion). To run multiple sub-projects concurrently or override the per-project timeout locally, pass `-e PIPELINE_CONCURRENCY=2` and/or `-e PROJECT_TIMEOUT=1800` to `docker run`.
+
   Should you need to make changes to the pipeline runner, you can
   build your own image by running the following command and replacing
   the image reference above:
@@ -49,18 +51,32 @@ A simple example of a pipeline can be found in [`references/js-callout/pipeline.
 Currently, pipelines tests can run against Apigee Edge or Apigee X. The
  following environment variables are available for this:
 
-| Variable          | Description                                           |
-| ----------------- | ----------------------------------------------------- |
-| APIGEE_ORG        | The name of the Apigee Edge organization              |
-| APIGEE_ENV        | The name of the Apigee Edge environment               |
-| APIGEE_USER       | The username of an admin user in this Apigee Edge org |
-| APIGEE_PASS       | The password of the user above                        |
-| APIGEE_X_ORG      | The name of the Apigee X organization                 |
-| APIGEE_X_ENV      | The name of the Apigee X environment                  |
-| APIGEE_X_HOSTNAME | The hostname of the corresponding Apigee X env group  |
+| Variable               | Description                                                                                         |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| `APIGEE_ORG`           | The name of the Apigee Edge organization                                                            |
+| `APIGEE_ENV`           | The name of the Apigee Edge environment                                                             |
+| `APIGEE_USER`          | The username of an admin user in this Apigee Edge org                                               |
+| `APIGEE_PASS`          | The password of the user above                                                                      |
+| `APIGEE_X_ORG`         | The name of the Apigee X organization                                                               |
+| `APIGEE_X_ENV`         | The name of the Apigee X environment                                                                |
+| `APIGEE_X_HOSTNAME`    | The hostname of the corresponding Apigee X env group                                                |
+| `PIPELINE_CONCURRENCY` | Optional. Number of parallel sub-project workers in Wave 2 (default: `1` for serial execution)      |
+| `PROJECT_TIMEOUT`      | Optional. Per-project timeout in seconds for synchronous pipelines (default: `1800`; async: `3600`) |
 
 The pipeline context also has the `gcloud` context of a serviceaccount user
  that is an Apigee Administrator for the `APIGEE_X_ORG` Apigee organization.
+
+### Parallel-Safety Contract for `pipeline.sh`
+
+In CI, sub-projects are executed by [orchestrator.py](./tools/pipeline-runner/orchestrator.py) in bounded parallel waves against shared Apigee X and Apigee Edge organizations. By default, any newly added sub-project runs in the Wave 2 parallel pool alongside other sub-projects. Every new or updated `pipeline.sh` must follow these rules:
+
+- **Use unique resource naming:** Prefix or namespace all Apigee proxies, shared flows, API products, developers, apps, KVMs, caches, target servers, keystores, and references with your sub-project's identifier so concurrent runs do not overwrite or delete another project's resources.
+- **No org-wide cleanups:** Never run `sackmesser clean all` or delete resources your `pipeline.sh` did not create. Clean up only the resources deployed by your own script.
+- **No global SDK or tool mutations:** Do not run `gcloud components install`, write tools into `$HOME` or `/google-cloud-sdk`, or write temporary files to the repository root. Use `mktemp -d` with an `EXIT` trap for temporary working directories (`TMPDIR` and `CLOUDSDK_CONFIG` are isolated per worker by the orchestrator). If your pipeline needs a new CLI or SDK component, add it to [Dockerfile](./tools/pipeline-runner/Dockerfile).
+- **Classify exceptions in [concurrency.json](./tools/pipeline-runner/concurrency.json):** If a sub-project cannot avoid sharing mutable org-wide state:
+  - Add it to `serial_groups` (under an existing group such as `common-sf`, `oidc-janedoe`, or `cloudrun-sa`, or a new named group) so at most one project in that group runs at a time while unrelated projects continue in parallel.
+  - Add it to `exclusive_projects` only if it performs full-org operations or cannot safely overlap with *any* other project (runs alone in Wave 1 after org cleanup, e.g., `tools/apigee-sackmesser`).
+  - Dedicated-GCP-project provisioning pipelines that run asynchronously from `t=0` belong in `async_projects` (Wave 0).
 
 ## Static Checks
 

@@ -21,7 +21,9 @@ SCRIPTPATH="$(
     pwd -P
 )"
 
-gcloud components install beta --quiet # as the cloud-sdk image no longer has this
+if ! gcloud beta --help >/dev/null 2>&1; then
+    gcloud components install beta --quiet
+fi
 bash "$SCRIPTPATH/test/create_notification_channel.sh" "$APIGEE_X_ORG" "$SCRIPTPATH/channel.txt"
 NOTIFICATION_CHANNEL_IDS=$(cat "$SCRIPTPATH/channel.txt")
 echo "Created Notification Channel Id - $NOTIFICATION_CHANNEL_IDS"

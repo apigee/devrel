@@ -119,16 +119,18 @@ deleteOrgResource() {
 allEnvironments=$(sackmesser list "organizations/$organization/environments" | jq -r -c '.[]|.')
 
 if [ -n "$deleteApp" ]; then
-    if [ "$deleteApp" = "all" ];then
+    if [ "$deleteApp" = "all" ]; then
         deleteApp=$(sackmesser list "organizations/$organization/apps" | jq -r '.[]|.')
     fi
 
-    for app in $deleteApp; do
-        appInfo=$(sackmesser list "organizations/$organization/apps/$app")
-        developer=$(echo "$appInfo" | jq -r '.developerId')
-        appName=$(echo "$appInfo" | jq -r '.name')
-        mgmtAPIDelete "organizations/$organization/developers/$developer/apps/$appName"
-    done
+    if [ -n "$deleteApp" ]; then
+        for app in $deleteApp; do
+            appInfo=$(sackmesser list "organizations/$organization/apps/$app")
+            developer=$(echo "$appInfo" | jq -r '.developerId')
+            appName=$(echo "$appInfo" | jq -r '.name')
+            mgmtAPIDelete "organizations/$organization/developers/$developer/apps/$appName"
+        done
+    fi
 fi
 
 if [ -n "$deleteProduct" ]; then
@@ -140,17 +142,22 @@ if [ -n "$deleteDeveloper" ]; then
 fi
 
 if [ -n "$deleteProxy" ]; then
-    if [ "$deleteProxy" = "all" ];then
+    if [ "$deleteProxy" = "all" ]; then
         deleteProxy=$(sackmesser list "organizations/$organization/apis" | jq -r '.[]|.')
     fi
-    for env in $allEnvironments; do
-        for proxy in $deleteProxy; do
-            sackmesser list "organizations/$organization/environments/$env/deployments" | jq -r -c ".[]? | select(.name==\"$proxy\") | .revision" | while read -r revision; do
-                mgmtAPIDelete "organizations/$organization/environments/$env/apis/$proxy/revisions/$revision/deployments"
+    if [ -n "$deleteProxy" ]; then
+        for env in $allEnvironments; do
+            envDeployments=$(sackmesser list "organizations/$organization/environments/$env/deployments")
+            for proxy in $deleteProxy; do
+                echo "$envDeployments" | jq -r -c --arg proxy "$proxy" '.[]? | select(.name == $proxy) | .revision' | while read -r revision; do
+                    mgmtAPIDelete "organizations/$organization/environments/$env/apis/$proxy/revisions/$revision/deployments"
+                done
             done
+        done
+        for proxy in $deleteProxy; do
             mgmtAPIDelete "organizations/$organization/apis/$proxy" || logwarn "Proxy $proxy not deleted. It might not exist"
         done
-    done
+    fi
 fi
 
 if [ -n "$deleteFlowHook" ]; then
@@ -158,19 +165,24 @@ if [ -n "$deleteFlowHook" ]; then
 fi
 
 if [ -n "$deleteSharedflow" ]; then
-    if [ "$deleteSharedflow" = "all" ];then
+    if [ "$deleteSharedflow" = "all" ]; then
         deleteSharedflow=$(sackmesser list "organizations/$organization/sharedflows" | jq -r '.[]|.')
     fi
-    for env in $allEnvironments; do
-        for sharedflow in $deleteSharedflow; do
-            logdebug "Undeploying and deleting $sharedflow in $env"
-            sackmesser list "organizations/$organization/environments/$env/deployments?sharedFlows=true" | jq -r -c ".[]? | select(.name==\"$sharedflow\") | .revision" | while read -r revision; do
-                logdebug "Undeploying and deleting revision $revision of $sharedflow in $env"
-                mgmtAPIDelete "organizations/$organization/environments/$env/sharedflows/$sharedflow/revisions/$revision/deployments"
+    if [ -n "$deleteSharedflow" ]; then
+        for env in $allEnvironments; do
+            envSharedflowDeployments=$(sackmesser list "organizations/$organization/environments/$env/deployments?sharedFlows=true")
+            for sharedflow in $deleteSharedflow; do
+                logdebug "Undeploying $sharedflow in $env"
+                echo "$envSharedflowDeployments" | jq -r -c --arg sf "$sharedflow" '.[]? | select(.name == $sf) | .revision' | while read -r revision; do
+                    logdebug "Undeploying revision $revision of $sharedflow in $env"
+                    mgmtAPIDelete "organizations/$organization/environments/$env/sharedflows/$sharedflow/revisions/$revision/deployments"
+                done
             done
+        done
+        for sharedflow in $deleteSharedflow; do
             mgmtAPIDelete "organizations/$organization/sharedflows/$sharedflow" || logwarn "Sharedflow $sharedflow not deleted. It might not exist"
         done
-    done
+    fi
 fi
 
 if [ -n "$deleteKvm" ]; then
