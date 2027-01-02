@@ -17,7 +17,7 @@
     "apigeelint": "^2.84.6",
     "eslint": "^7.0.0",
     "eslint-config-prettier": "^6.11.0",
-    "mocha": "^7.2.0",
+    "mocha": "^12.0.3",
     "nyc": "^15.1.0",
     "prettier": "^2.0.5",
     "sinon": "^9.0.2"
